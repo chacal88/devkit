@@ -1,0 +1,12 @@
+file | unticked lines (grep -c '^- \[ \]') | pt-BR choice | en choice
+openspec/roadmap.md | 1
+openspec/roadmaps/coordinator.md | 9
+openspec/roadmaps/panels.md | 3
+openspec/roadmaps/suite.md | 0
+openspec/roadmaps/train.md | 0
+openspec/roadmaps/compozy.md | 0
+
+choices line printed, pt-BR: ⌄ Coordenação 9 · › Painel 3 · › Geral 1 · › CompozyOS 0 · › Testes 0 · › Entregas 0
+choices line printed, en:    ⌄ Coordination 9 · › Panel 3 · › General 1 · › CompozyOS 0 · › Tests 0 · › Deliveries 0
+
+counted again on head 6e94ce8b, 2026-12-29 09:45 UTC: the six files and the two choices lines are unchanged

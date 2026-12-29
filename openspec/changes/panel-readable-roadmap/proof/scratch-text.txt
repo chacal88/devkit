@@ -1,0 +1,44 @@
+scripts of head 6e94ce8b, 2026-12-29
+C-11: the text board of the scratch project (first build), run in its main checkout: node plugins/openspec/hooks/roadmap-loop.mjs status --lang en
+Roadmaps in this project
+  default   2 of 8 done
+  beta      0 of 1 done
+
+Roadmap: 3 open of 3 · 1 in the queue · 2 archived
+
+Waiting for you
+  waits   your answers about its request · this-box
+Under way
+  held    Decisions and ADRs · this-box
+  far     open on linux-box · linux-box
+  runs    Decisions and ADRs · this-box
+  bsess   Decisions and ADRs · roadmap beta · this-box
+In the queue
+  rdy     ready, waits for a place
+Outside the roadmap (the roadmap does not touch them)
+  unt     archived, its line not ticked yet
+  prev    began under the previous script
+  loose   not on the roadmap: next is the requirements (grill)
+exit: 0
+
+C-12: the second build (scratch-setup.sh <worktree> <folder> named-only): bsess claimed by linux-box, openspec/roadmap.md removed from the main checkout
+text board: node plugins/openspec/hooks/roadmap-loop.mjs status --lang en
+Roadmaps in this project
+  beta   0 of 1 done
+
+This project has no roadmap. Unfinished changes:
+  bsess   next is the decisions and ADRs
+  far     next is the decisions and ADRs
+  held    next is the decisions and ADRs
+  loose   next is the requirements (grill)
+  prev    begun under the previous script
+  runs    next is the decisions and ADRs
+  waits   next is the requirements (grill)
+exit: 0
+JSON board: node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en, reduced to each roadmap's in-progress rows (id, machine)
+beta left 1 inProgress [["bsess","linux-box"]]
+outside [["prev",null],["runs",null],["waits",null],["far","linux-box"],["held","linux-box"],["loose","linux-box"]]
+
+--- cases
+the text board places far open on linux-box, held by its state here, and loose as before this change: C-11
+with only a named roadmap the text keeps the no-roadmap reply, and the JSON board has bsess in progress on linux-box: C-12

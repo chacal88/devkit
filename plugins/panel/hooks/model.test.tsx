@@ -1,6 +1,6 @@
 // The new pane's model, pure (coordination-panels D-3, D-6, D-10, D-13, D-15). Suite: `plugin test plugins/panel` under the desktop
-// app's bundled binary. Invariants: the two parsers read version 1 and decline a newer version and broken JSON; who acts, the stage
-// count and the stage marks come from one change's state; every figure for the whole project sums every board, an id once;
+// app's bundled binary. Invariants: the two parsers read version 1 and decline a newer version and broken JSON; who acts and the stage
+// count come from one change's state; every figure for the whole project sums every board, an id once;
 // `readPhases` counts a `tasks.md` as `deliver-check.mjs` does (fences included); `readProject` never throws and gives each key it
 // cannot read its default; `changeOfBranch` names a change only for a change folder; both label tables have the same keys, no value
 // empty. Layer: `model.ts`, `phases.ts`, `project.ts` and `text.ts`, called directly.
@@ -17,16 +17,15 @@ import {
   actingCount,
   archivedCut,
   archivedSum,
-  boardCounts,
+  bannerFigures,
+  choicesOf,
   inlineTitle,
   inProgressSum,
-  machineOf,
   owedIds,
-  owesCounts,
   parseBoard,
   parseState,
+  selectedOf,
   stageCount,
-  stageMarks,
   totalSum,
   whoActs,
 } from './model'
@@ -74,6 +73,9 @@ test('parseBoard reads version 1: six roadmaps, default first, with their counts
   expect(coordinator?.groups.waiting).toEqual([{ id: 'coordination-cleanup', waitsFor: 'coordination-panels' }])
   expect(coordinator?.groups.stuck).toEqual([{ id: 'helper-conductor', reason: 'a pasta dela está num branch com outro nome' }])
   expect(FIXTURE_BOARD.invalid).toEqual([])
+  expect(first).toMatchObject({ left: 1, title: 'General', about: 'The history of the first rounds.' })
+  expect(first?.openLines.map(l => l.id)).toEqual(['jira-entry-live'])
+  expect(first?.outsideLines).toHaveLength(4)
 })
 
 test('parseBoard reads a line on another machine with its machine, no phases and no state', () => {
@@ -97,6 +99,7 @@ test('change-state-other-machine parseBoard reads a remote row\'s state as an en
   expect(row).toMatchObject({ id: 's', machine: 'avell', phases: 6 })
   expect(row?.state).toMatchObject({ change: 's', state: 'running', stage: 'implementation', stageTitle: 'Implementation', phase: 2, root: null, stageResults: null })
   expect(board.outside[0]?.state).toMatchObject({ change: 'o', root: null, stageResults: null })
+  expect(board.outside[0]?.lastCommit).toBeNull()
 })
 
 /** An in-progress row's `state` as parseBoard reads it. */
@@ -135,10 +138,10 @@ test('outside P-1 parseBoard reads the outside rows with the in-progress row map
     { machine: null, phases: null, state: null },
   ])
   expect(rows).toEqual([
-    { id: 'o1', machine: null, phases: 3, state: valueOf(parseState(JSON.stringify({ version: 1, changes: [ENTRY] }))) },
-    { id: 's', machine: 'avell', phases: null, state: null },
+    { id: 'o1', machine: null, phases: 3, state: valueOf(parseState(JSON.stringify({ version: 1, changes: [ENTRY] }))), lastCommit: null },
+    { id: 's', machine: 'avell', phases: null, state: null, lastCommit: null },
   ])
-  expect(FIXTURE_BOARD.outside).toEqual([{ id: 'roadmap-run-preopens-sessions', machine: null, phases: null, state: null }])
+  expect(FIXTURE_BOARD.outside).toEqual([{ id: 'roadmap-run-preopens-sessions', machine: null, phases: null, state: null, lastCommit: null }])
 })
 
 test('outside P-2 parseBoard reads a board with no outside key, or one that is not an array, as an empty list', () => {
@@ -274,7 +277,7 @@ test('parseBoard reads a row\'s state with stageResults null', () => {
   expect(rowStateOf(ENTRY)?.stageResults).toBeNull()
 })
 
-// ---------------------------------------------------------------- who acts, the stage count and the marks (D-13)
+// ---------------------------------------------------------------- who acts and the stage count (D-13)
 
 test('whoActs: waiting-for-owner is the owner', () => expect(whoActs(stateOf('a', 'waiting-for-owner'))).toBe('owner'))
 test('whoActs: blocked is the owner', () => expect(whoActs(stateOf('a', 'blocked'))).toBe('owner'))
@@ -288,17 +291,6 @@ test('stageCount at a middle stage is the stages done before it', () => expect(s
 test('stageCount at the last stage is the stage count less one', () => expect(stageCount(STAGES, 'retro')).toBe(14))
 test('stageCount with no stages is undefined', () => expect(stageCount(NO_STAGES.stages, NO_STAGES.stage)).toBeUndefined())
 test('stageCount with a stage the list does not hold is undefined', () => expect(stageCount(STAGES, 'unit-tests')).toBeUndefined())
-
-test('stageMarks at the first stage: one now, then todo', () => {
-  expect(stageMarks(STAGES, 'open')).toEqual(['now', ...Array<'todo'>(14).fill('todo')])
-})
-test('stageMarks at a middle stage: done before, now at, todo after', () => {
-  expect(stageMarks(STAGES, 'implementation')).toEqual([...Array<'done'>(10).fill('done'), 'now', ...Array<'todo'>(4).fill('todo')])
-})
-test('stageMarks at the last stage: done before it, now at it', () => {
-  expect(stageMarks(STAGES, 'retro')).toEqual([...Array<'done'>(14).fill('done'), 'now'])
-})
-test('stageMarks with no stages is no mark', () => expect(stageMarks(NO_STAGES.stages, NO_STAGES.stage)).toEqual([]))
 
 // ---------------------------------------------------------------- the figures for the whole project (D-13)
 
@@ -337,7 +329,7 @@ test('actingCount on the six boards of the fixture: the two stuck lines', () => 
   expect(actingCount(FIXTURE_BOARD, { 'coordination-panels': PANELS })).toBe(2)
 })
 
-// ---------------------------------------------------------------- the counts over every board (panels-board-extras 1.1)
+// ---------------------------------------------------------------- the owed ids and the figures over every board
 
 const TWO_BOARDS = boardOf([
   {
@@ -356,57 +348,6 @@ const TWO_BOARDS_STATES = { a: stateOf('a', 'running'), w: stateOf('w', 'waiting
 
 test('owedIds holds every in-progress id whose state says the owner acts and every stuck id, each once', () => {
   expect([...owedIds(TWO_BOARDS, TWO_BOARDS_STATES)].sort()).toEqual(['k', 'w'])
-})
-test('boardCounts: delivered sums two boards\' archived', () => {
-  expect(boardCounts(TWO_BOARDS, TWO_BOARDS_STATES).delivered).toBe(5)
-})
-test('boardCounts: working counts a running id, a never-read id and an id open on another machine', () => {
-  const board = boardOf([{ name: 'default', groups: { inProgress: [{ id: 'a', machine: null }, { id: 'u', machine: null }, { id: 's', machine: 'avell' }] } }])
-  expect(boardCounts(board, { a: stateOf('a', 'running') }).working).toBe(3)
-})
-test('boardCounts: working does not count a waiting-for-owner id', () => {
-  expect(boardCounts(TWO_BOARDS_ONE_ID, { a: stateOf('a', 'waiting-for-owner'), b: stateOf('b', 'running') }).working).toBe(1)
-})
-test('boardCounts: working does not count a blocked id', () => {
-  expect(boardCounts(TWO_BOARDS_ONE_ID, { a: stateOf('a', 'blocked'), b: stateOf('b', 'running') }).working).toBe(1)
-})
-test('boardCounts: working counts an id in progress on two boards once', () => {
-  expect(boardCounts(TWO_BOARDS_ONE_ID, { a: stateOf('a', 'running'), b: stateOf('b', 'running') }).working).toBe(2)
-})
-test('boardCounts: working does not count an id running on one board and stuck on another', () => {
-  const board = boardOf([
-    { name: 'default', groups: { inProgress: [{ id: 'a', machine: null }] } },
-    { name: 'alpha', groups: { stuck: [{ id: 'a', reason: 'r' }] } },
-  ])
-  expect(boardCounts(board, { a: stateOf('a', 'running') })).toMatchObject({ working: 0, forYou: 1 })
-})
-test('boardCounts: forYou equals actingCount on the two-boards-one-id board and on the six boards of the fixture', () => {
-  const states = { a: stateOf('a', 'waiting-for-owner'), b: stateOf('b', 'running') }
-  expect(boardCounts(TWO_BOARDS_ONE_ID, states).forYou).toBe(actingCount(TWO_BOARDS_ONE_ID, states))
-  expect(boardCounts(FIXTURE_BOARD, { 'coordination-panels': PANELS }).forYou).toBe(actingCount(FIXTURE_BOARD, { 'coordination-panels': PANELS }))
-})
-test('boardCounts: inLine counts an id ready on two boards once', () => {
-  expect(boardCounts(TWO_BOARDS, TWO_BOARDS_STATES).inLine).toBe(3)
-})
-test('boardCounts: afterAnother counts an id waiting on two boards once', () => {
-  const board = boardOf([
-    { name: 'default', groups: { waiting: [{ id: 'x', waitsFor: 'a' }] } },
-    { name: 'alpha', groups: { waiting: [{ id: 'x', waitsFor: 'a' }, { id: 'y', waitsFor: 'a' }] } },
-  ])
-  expect(boardCounts(board, {}).afterAnother).toBe(2)
-})
-test('boardCounts: a board with no roadmap gives five zeros', () => {
-  expect(boardCounts(boardOf([]), {})).toEqual({ delivered: 0, working: 0, forYou: 0, inLine: 0, afterAnother: 0 })
-})
-test('boardCounts: the "Two boards" scenario of the spec delta', () => {
-  expect(boardCounts(TWO_BOARDS, TWO_BOARDS_STATES)).toEqual({ delivered: 5, working: 3, forYou: 2, inLine: 3, afterAnother: 1 })
-})
-
-test('the counts and who-owes labels read their figures in each language', () => {
-  expect(PT_BR.roadmap.counts(5, 3, 2, 3, 1)).toBe('entregues 5 · trabalhando 3 · esperando você 2 · na fila 3 · esperando outra change 1')
-  expect(EN.roadmap.counts(5, 3, 2, 3, 1)).toBe('delivered 5 · working 3 · waiting for you 2 · in line 3 · waiting on another change 1')
-  expect(PT_BR.roadmap.owes(2, 3)).toBe('quem deve: você (2) · agentes (3)')
-  expect(EN.roadmap.owes(2, 3)).toBe('who owes: you (2) · agents (3)')
 })
 
 const ONE_BOARD = boardOf([{ name: 'default', archived: 68, total: 86, groups: { inProgress: [{ id: 'a', machine: null }, { id: 's', machine: 'avell' }] } }])
@@ -432,37 +373,6 @@ test('archivedCut at 21: the first 20, one more', () => expect(archivedCut(ids(2
 test('inlineTitle lowers the first letter', () => expect(inlineTitle('Implementação')).toBe('implementação'))
 test('inlineTitle keeps the rest of the title', () => expect(inlineTitle('Mock-up de tela')).toBe('mock-up de tela'))
 test('inlineTitle of an empty title is empty', () => expect(inlineTitle('')).toBe(''))
-
-// ---------------------------------------------------------------- this machine's name (panels-board-extras 2.1)
-// Invariant: `machineOf` names a machine as `change-loop.mjs` names a claim's machine (the hostname up to its first dot, outside
-// characters made a dash, cut at 64), from the first line of the run's output; it gives none where the claim's rule falls back.
-
-test('the card labels name this machine and the Open press, in each language', () => {
-  expect([PT_BR.roadmap.thisMachine, PT_BR.roadmap.open]).toEqual(['esta máquina', 'Abrir'])
-  expect([EN.roadmap.thisMachine, EN.roadmap.open]).toEqual(['this machine', 'Open'])
-})
-
-test('machineOf: a name with a domain is cut at its first dot', () => {
-  expect(machineOf('mesa-7.local\n')).toBe('mesa-7')
-})
-test('machineOf: a bare name stays as it is', () => {
-  expect(machineOf('mesa-7\n')).toBe('mesa-7')
-})
-test('machineOf: a run of outside characters becomes one dash', () => {
-  expect(machineOf('mesa 7\n')).toBe('mesa-7')
-})
-test('machineOf: only the first line counts', () => {
-  expect(machineOf('mesa-7\nother\n')).toBe('mesa-7')
-})
-test('machineOf: an empty output, a blank line, a leading dot and a leading dash give none', () => {
-  expect(machineOf('')).toBeUndefined()
-  expect(machineOf('  \n')).toBeUndefined()
-  expect(machineOf('.local\n')).toBeUndefined()
-  expect(machineOf('-mesa\n')).toBeUndefined()
-})
-test('machineOf: a name of 70 letters is cut to its first 64', () => {
-  expect(machineOf(`${'a'.repeat(70)}\n`)).toBe('a'.repeat(64))
-})
 
 // ---------------------------------------------------------------- readPhases (D-3: as deliver-check.mjs reads tasks.md)
 
@@ -611,14 +521,33 @@ const leaves = (value: unknown, path: string): [string, string][] => {
   return [[path, '']]
 }
 
-test('the count line with one line left is singular in pt-BR, and reads 1 left. in English', () => {
-  expect(PT_BR.roadmap.count(73, 74)).toBe('73 de 74 changes arquivadas. Falta 1.')
-  expect(EN.roadmap.count(73, 74)).toBe('73 of 74 changes archived. 1 left.')
+test('the count line with one line left is singular in pt-BR, and reads 1 left of in English', () => {
+  expect(PT_BR.roadmap.leftOf(1, 74)).toBe('Falta 1 de 74')
+  expect(EN.roadmap.leftOf(1, 74)).toBe('1 left of 74')
 })
 
 test('outside P-3 the block\'s labels in each language', () => {
-  expect([PT_BR.roadmap.outside, PT_BR.roadmap.outsideNote]).toEqual(['Fora dos roadmaps', 'Changes não terminadas que nenhum roadmap lista'])
-  expect([EN.roadmap.outside, EN.roadmap.outsideNote]).toEqual(['Outside the roadmaps', 'Unfinished changes that no roadmap lists'])
+  expect([PT_BR.roadmap.outside, PT_BR.roadmap.outsideNote]).toEqual(['Fora dos roadmaps', 'Changes começadas que nenhum roadmap lista: o branch existe e ainda não foi mesclado.'])
+  expect([EN.roadmap.outside, EN.roadmap.outsideNote]).toEqual(['Outside the roadmaps', 'Changes begun that no roadmap lists: the branch exists and is not merged yet.'])
+})
+
+test('M-4 the banner of D-9 reads every row of its table, in both languages', () => {
+  const rows: [number, number, string, string][] = [
+    [0, 0, 'Nada espera você · nada em andamento', 'Nothing waits for you · nothing in progress'],
+    [0, 1, 'Nada espera você · 1 change em andamento', 'Nothing waits for you · 1 change in progress'],
+    [0, 2, 'Nada espera você · 2 changes em andamento', 'Nothing waits for you · 2 changes in progress'],
+    [1, 1, '1 change espera você · 1 em andamento', '1 change waits for you · 1 in progress'],
+    [1, 0, '1 change espera você · nada em andamento', '1 change waits for you · nothing in progress'],
+    [2, 0, '2 changes esperam você · nada em andamento', '2 changes wait for you · nothing in progress'],
+  ]
+  for (const [waiting, working, pt, en] of rows) expect([PT_BR.roadmap.banner(waiting, working), EN.roadmap.banner(waiting, working)]).toEqual([pt, en])
+})
+
+test('M-4 the usage line and the refusal of an unknown roadmap name, in both languages, the name cut at 40 characters', () => {
+  expect([PT_BR.status.usage, EN.status.usage]).toEqual(['/devkit-panel [status [roadmap [<name>]|change|stage|help]]', '/devkit-panel [status [roadmap [<name>]|change|stage|help]]'])
+  expect(PT_BR.status.noRoadmapCalled('nope', ['default', 'beta'])).toBe('Nenhum roadmap se chama “nope”. Os deste projeto: default, beta.')
+  expect(EN.status.noRoadmapCalled('nope', ['default', 'beta'])).toBe('No roadmap is called “nope”. This project has: default, beta.')
+  expect(EN.status.noRoadmapCalled('n'.repeat(41), ['default'])).toBe(`No roadmap is called “${'n'.repeat(40)}”. This project has: default.`)
 })
 
 test('the two label tables have the same keys', () => {
@@ -637,15 +566,15 @@ test('the time labels read agora and now under a minute, then minutes, hours and
 test('the label tables hold the five screens\' labels (D-7 to D-11)', () => {
   const screens = ['roadmap', 'now', 'change', 'stage', 'help', 'band', 'delivery', 'drivers', 'languages', 'status']
   expect(screens.filter(k => !Object.keys(PT_BR).includes(k))).toEqual([])
-  expect(PT_BR.roadmap.count(68, 86)).toBe('68 de 86 changes arquivadas. Faltam 18.')
-  expect(EN.roadmap.count(68, 86)).toBe('68 of 86 changes archived. 18 left.')
+  expect(PT_BR.roadmap.leftOf(18, 86)).toBe('Faltam 18 de 86')
+  expect(EN.roadmap.leftOf(18, 86)).toBe('18 left of 86')
   // the band's glyph is drawn apart (its colour says who acts, D-11), so its lines carry none
   expect(PT_BR.band.roadmap(4, 0, 68, 86)).toBe('roadmap · 4 em andamento · nada espera você · 68 de 86 arquivadas')
   expect(EN.band.change('feat', 'implementation', { phase: 5, phases: 5, done: 21, total: 23 }, 'claude')).toBe(
     'feat · implementation, phase 5 of 5 · 21 of 23 tasks · Claude acts',
   )
   expect(PT_BR.status.noChange).toBe('Nenhuma change lida.')
-  expect(EN.status.usage).toBe('/devkit-panel [status [roadmap|change|stage|help]]')
+  expect(EN.status.usage).toBe('/devkit-panel [status [roadmap [<name>]|change|stage|help]]')
 })
 
 test('D-8 #13 the agents fold counts the roles beyond the three newest, in the singular and the plural, in both languages', () => {
@@ -734,67 +663,145 @@ test("a failed run's error line is the JSON error, else stderr's first line, els
   expect(checkerError({ exitCode: 7, stdout: '', stderr: '  \n' })).toBe('exit 7')
 })
 
-// ---------------------------------------------------------------- board-change-outside-roadmaps 3.1: the who-owes figures
-// Invariant (AC-7): `owesCounts` is `boardCounts`' forYou and working plus the outside rows, each id once and none already in a board's
-// in-progress or stuck group: an archived row adds nothing, a row whose state waits for the owner adds to `you`, any other row (running,
-// never read, on another machine) adds to `agents`. Layer: `owesCounts`, called directly.
-
-/** One default roadmap with these groups (`a` in progress by default), and these rows under `outside`, through the parser. */
-const owesBoardOf = (outside: unknown[], groups: Record<string, unknown[]> = { inProgress: [{ id: 'a', machine: null }] }): Board =>
-  valueOf(parseBoard(JSON.stringify({ version: 1, roadmaps: [{ name: 'default', groups }], invalid: [], outside })))
-const outsideRow = (id: string, machine: string | null = null) => ({ id, machine, phases: null, state: null })
-const BASE_STATES = { a: stateOf('a', 'running') }
-
-test('outside P-12 an outside row waiting for the owner adds one to you', () => {
-  expect(owesCounts(owesBoardOf([outsideRow('o1')]), { ...BASE_STATES, o1: stateOf('o1', 'waiting-for-owner') })).toEqual({ you: 1, agents: 1 })
+test('outside lines P-1 parseBoard keeps the outsideLines of each roadmap: the fixture\'s four and a row of each kind', () => {
+  expect(FIXTURE_BOARD.roadmaps[0]?.outsideLines.map(l => l.kind)).toEqual(['ticked', 'ticked', 'ticked', 'ticked'])
+  expect(boardOf([{ name: 'default', groups: {}, outsideLines: OUTSIDE_LINES }]).roadmaps[0]?.outsideLines).toEqual(OUTSIDE_LINES)
 })
 
-test('outside P-13 an outside row running adds one to agents, and an id twice in outside counts once', () => {
-  expect(owesCounts(owesBoardOf([outsideRow('o1')]), { ...BASE_STATES, o1: stateOf('o1', 'running') })).toEqual({ you: 0, agents: 2 })
-  expect(owesCounts(owesBoardOf([outsideRow('o1'), outsideRow('o1')]), { ...BASE_STATES, o1: stateOf('o1', 'running') })).toEqual({ you: 0, agents: 2 })
+// ---------------------------------------------------------------- the board's names and open lines (panel-readable-roadmap M-1)
+
+// Invariant: `parseBoard` keeps each roadmap's `left`, `title`, `about`, `openLines` and `outsideLines` and an outside row's
+// `lastCommit`; a missing or ill-typed one is its default, and a missing `left` is null, never 0. Layer: `parseBoard`, called directly.
+
+const OUTSIDE_LINES = [
+  { id: 't', kind: 'ticked', text: 'ticked on the roadmap but not archived' },
+  { id: 'd', kind: 'archived-unticked', text: 'archived, its line not ticked yet' },
+  { id: 'p', kind: 'previous', text: 'began under the previous script' },
+]
+
+test('M-1 parseBoard keeps left, title, about, the open lines and an outside row\'s lastCommit', () => {
+  const openLines = [{ id: 'a', title: 'A title', description: 'what it does', text: 'the line' }, { id: 'b', title: null, description: null, text: '' }]
+  const board = valueOf(
+    parseBoard(
+      JSON.stringify({
+        version: 1,
+        roadmaps: [{ name: 'default', left: 2, title: 'General', about: 'All of it.', openLines }],
+        outside: [{ id: 'o', machine: 'linux-box', phases: null, state: null, lastCommit: '2026-11-24' }],
+      }),
+    ),
+  )
+  expect(board.roadmaps[0]).toMatchObject({ left: 2, title: 'General', about: 'All of it.', openLines })
+  expect(board.outside[0]?.lastCommit).toBe('2026-11-24')
 })
 
-test('outside P-14 an outside row never read adds one to agents', () => {
-  expect(owesCounts(owesBoardOf([outsideRow('o1')]), BASE_STATES)).toEqual({ you: 0, agents: 2 })
+test('M-1 parseBoard reads a missing or ill-typed new key as its default, and a missing left as null, not 0', () => {
+  const [bare] = boardOf([{ name: 'default' }]).roadmaps
+  expect(bare).toMatchObject({ left: null, title: null, about: null, openLines: [], outsideLines: [] })
+  const [bad] = boardOf([{ name: 'default', left: '3', title: 5, about: {}, openLines: ['a', { title: 'no id' }, { id: 'b', title: 7, description: [], text: 3 }], outsideLines: 'x' }]).roadmaps
+  expect(bad).toMatchObject({ left: null, title: null, about: null, openLines: [{ id: 'b', title: null, description: null, text: '' }], outsideLines: [] })
+  expect(boardOf([{ name: 'default', left: 0 }]).roadmaps[0]?.left).toBe(0)
+  const outside = valueOf(parseBoard(JSON.stringify({ version: 1, roadmaps: [], outside: [{ id: 'o', lastCommit: 24 }] }))).outside
+  expect(outside[0]?.lastCommit).toBeNull()
 })
 
-test('outside P-15 an outside row on another machine adds one to agents', () => {
-  expect(owesCounts(owesBoardOf([outsideRow('s', 'avell')]), BASE_STATES)).toEqual({ you: 0, agents: 2 })
+// ---------------------------------------------------------------- the banner's figures (M-2)
+
+// Invariant: over every roadmap, `waiting` is the in-progress lines of this clone whose state waits for the owner and every stuck
+// line, each id once; `working` every other in-progress id, those of other machines among them, each once; an outside row counts in
+// neither. Layer: `bannerFigures`, called directly.
+
+const progress = (id: string, machine: string | null = null) => ({ id, machine })
+const inProgress = (...ids: string[]) => ({ groups: { inProgress: ids.map(id => progress(id)) } })
+const waitsOwner = (id: string) => stateOf(id, 'waiting-for-owner')
+
+test('M-2 each row of the banner\'s table: nothing, one and two in progress, one or two waiting', () => {
+  expect(bannerFigures(boardOf([{ name: 'default' }]), {})).toEqual({ waiting: 0, working: 0 })
+  expect(bannerFigures(boardOf([{ name: 'default', ...inProgress('a') }]), {})).toEqual({ waiting: 0, working: 1 })
+  expect(bannerFigures(boardOf([{ name: 'default', ...inProgress('a', 'b') }]), {})).toEqual({ waiting: 0, working: 2 })
+  expect(bannerFigures(boardOf([{ name: 'default', ...inProgress('a', 'b') }]), { a: waitsOwner('a') })).toEqual({ waiting: 1, working: 1 })
+  expect(bannerFigures(boardOf([{ name: 'default', ...inProgress('a') }]), { a: waitsOwner('a') })).toEqual({ waiting: 1, working: 0 })
+  expect(bannerFigures(boardOf([{ name: 'default', ...inProgress('a', 'b') }]), { a: waitsOwner('a'), b: stateOf('b', 'blocked') })).toEqual({ waiting: 2, working: 0 })
 })
 
-test('outside P-16 an outside row archived adds to neither', () => {
-  expect(owesCounts(owesBoardOf([outsideRow('o1')]), { ...BASE_STATES, o1: stateOf('o1', 'archived') })).toEqual({ you: 0, agents: 1 })
+test('M-2 an id in progress on two roadmaps counts once', () => {
+  expect(bannerFigures(boardOf([{ name: 'default', ...inProgress('a') }, { name: 'alpha', ...inProgress('a') }]), {})).toEqual({ waiting: 0, working: 1 })
 })
 
-test('outside P-17 an outside id also in a board\'s in-progress or stuck group counts once', () => {
-  expect(owesCounts(owesBoardOf([outsideRow('a')]), BASE_STATES)).toEqual({ you: 0, agents: 1 })
-  expect(owesCounts(owesBoardOf([outsideRow('a')]), { a: stateOf('a', 'waiting-for-owner') })).toEqual({ you: 1, agents: 0 })
-  const stuck = owesBoardOf([outsideRow('k')], { inProgress: [{ id: 'a', machine: null }], stuck: [{ id: 'k', reason: 'r' }] })
-  expect(owesCounts(stuck, { ...BASE_STATES, k: stateOf('k', 'running') })).toEqual({ you: 1, agents: 1 })
+test('M-2 a change both in progress and waiting for the owner counts once, as waiting', () => {
+  const board = boardOf([{ name: 'default', ...inProgress('a') }, { name: 'alpha', ...inProgress('a') }])
+  expect(bannerFigures(board, { a: waitsOwner('a') })).toEqual({ waiting: 1, working: 0 })
 })
 
-test('outside P-18 an empty or missing outside gives boardCounts\' forYou and working', () => {
-  const states = { a: stateOf('a', 'running'), w: stateOf('w', 'waiting-for-owner') }
-  const groups = { inProgress: [{ id: 'a', machine: null }, { id: 'w', machine: null }] }
-  for (const board of [owesBoardOf([], groups), boardOf([{ name: 'default', groups }])]) {
-    const c = boardCounts(board, states)
-    expect(owesCounts(board, states)).toEqual({ you: c.forYou, agents: c.working })
-    expect(owesCounts(board, states)).toEqual({ you: 1, agents: 1 })
-  }
+test('M-2 a change in progress on one roadmap and stuck on another counts once, as waiting', () => {
+  const board = boardOf([{ name: 'default', ...inProgress('a') }, { name: 'alpha', groups: { stuck: [{ id: 'a', reason: 'r' }] } }])
+  expect(bannerFigures(board, { a: stateOf('a', 'running') })).toEqual({ waiting: 1, working: 0 })
 })
 
-// ---------------------------------------------------------------- outside lines: the pane draws nothing from a roadmap's `outsideLines`
+test('M-2 a line on another machine whose row waits for the owner counts as in progress', () => {
+  const remote = { change: 's', state: 'waiting-for-owner' }
+  const board = boardOf([{ name: 'default', groups: { inProgress: [{ id: 's', machine: 'linux-box', state: remote }] } }])
+  expect(bannerFigures(board, {})).toEqual({ waiting: 0, working: 1 })
+})
 
-// Invariant: the pane draws nothing from `outsideLines`. Layer: model.ts#parseBoard. Suite: the panel's tests, `plugin test plugins/panel`.
-test('outside lines P-1 parseBoard reads the fixture with its outsideLines as without them, and a board with a row of each kind as without the key', () => {
-  const raw: { roadmaps: Record<string, unknown>[] } = JSON.parse(BOARD_STDOUT)
-  expect(raw.roadmaps[0]?.outsideLines).toHaveLength(4)
-  const without = { ...raw, roadmaps: raw.roadmaps.map(({ outsideLines, ...r }) => r) }
-  expect(valueOf(parseBoard(BOARD_STDOUT))).toEqual(valueOf(parseBoard(JSON.stringify(without))))
-  const outsideLines = [
-    { id: 't', kind: 'ticked', text: 'ticked on the roadmap but not archived' },
-    { id: 'd', kind: 'archived-unticked', text: 'archived, its line not ticked yet' },
-    { id: 'p', kind: 'previous', text: 'began under the previous script' },
-  ]
-  expect(boardOf([{ name: 'default', groups: {}, outsideLines }])).toEqual(boardOf([{ name: 'default', groups: {} }]))
+test('M-2 an outside row counts in neither figure, waiting for the owner or not', () => {
+  const board = valueOf(parseBoard(JSON.stringify({ version: 1, roadmaps: [{ name: 'default' }], outside: [{ id: 'o', machine: null }] })))
+  expect(bannerFigures(board, { o: waitsOwner('o') })).toEqual({ waiting: 0, working: 0 })
+})
+
+// ---------------------------------------------------------------- the choices and the selection (M-3)
+
+// Invariant: the choices have more open lines first, ties in the board's order; the selection is the picked roadmap when the board
+// has it, else the first that lists the session's change, else the first choice with an open line, else `default`, else the first
+// choice. Layer: `choicesOf` and `selectedOf`, called directly.
+
+const roadmap = (name: string, left: number, more: Record<string, unknown> = {}) => ({ name, left, ...more })
+/** `default` 1 open, `alpha` 9, `beta` 3 (the session's change `b1`), `gamma` 0. */
+const FOUR = boardOf([
+  roadmap('default', 1),
+  roadmap('alpha', 9),
+  roadmap('beta', 3, { openLines: [{ id: 'b1' }] }),
+  roadmap('gamma', 0),
+])
+const picked = (name: string | null, session: string | null, board: Board = FOUR): string | undefined => selectedOf(board, name, session)?.name
+
+test('M-3 the choices have more open lines first and ties in the board\'s order', () => {
+  const board = boardOf([roadmap('default', 1), roadmap('compozy', 0), roadmap('coordinator', 9), roadmap('panels', 3), roadmap('suite', 0), roadmap('train', 0)])
+  expect(choicesOf(board).map(r => r.name)).toEqual(['coordinator', 'panels', 'default', 'compozy', 'suite', 'train'])
+})
+
+test('M-3 the picked roadmap wins over the session\'s and over the one with most open lines', () => {
+  expect(picked('gamma', 'b1')).toBe('gamma')
+})
+
+test('M-3 with none picked the roadmap that lists the session\'s change wins over the one with most open lines', () => {
+  expect(picked(null, 'b1')).toBe('beta')
+})
+
+test('M-3 a picked roadmap that left the board gives way to the session\'s', () => {
+  expect(picked('nope', 'b1')).toBe('beta')
+})
+
+test('M-3 the session\'s change is found in the groups, the archived ids, the open lines and the outside lines', () => {
+  const listing = (more: Record<string, unknown>) => boardOf([roadmap('alpha', 9), roadmap('beta', 0, more)])
+  for (const more of [
+    { groups: { inProgress: [progress('b1')] } },
+    { groups: { ready: [{ id: 'b1' }] } },
+    { groups: { waiting: [{ id: 'b1', waitsFor: 'x' }] } },
+    { groups: { stuck: [{ id: 'b1', reason: 'r' }] } },
+    { groups: { archived: ['b1'] } },
+    { openLines: [{ id: 'b1' }] },
+    { outsideLines: [{ id: 'b1', kind: 'ticked' }] },
+  ])
+    expect(picked(null, 'b1', listing(more))).toBe('beta')
+})
+
+test('M-3 with no change of the session listed the first choice with an open line is selected', () => {
+  expect(picked(null, null)).toBe('alpha')
+  expect(picked(null, 'unlisted')).toBe('alpha')
+})
+
+test('M-3 with nothing open the default roadmap is selected, and with no default the first choice', () => {
+  expect(picked(null, null, boardOf([roadmap('alpha', 0), roadmap('default', 0)]))).toBe('default')
+  expect(picked(null, null, boardOf([roadmap('alpha', 0), roadmap('beta', 0)]))).toBe('alpha')
+  expect(picked(null, null, boardOf([]))).toBeUndefined()
 })

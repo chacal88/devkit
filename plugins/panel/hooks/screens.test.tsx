@@ -1,11 +1,12 @@
-// The screens' builders, pure (coordination-panels D-5, D-7, D-11, D-13, D-15). Suite: `plugin test plugins/panel` under the desktop
-// app's bundled binary. Invariants: the roadmap panel draws every element of D-7 from the board and the states read, one board per
-// roadmap with the Now box once in the first; every figure for the whole project sums every board; a line whose state was never read
-// has no dots, no stage count and no who-acts text; the band draws the session's change line, else the roadmap line, else `◐ devkit`;
-// the change panel (D-8), the stage detail (D-9) and the help panel (D-10) draw every element of their tables from the state, the
-// stage results, `tasks.md`, the proposal's summary and the project's config, and a change whose state was not read draws one line
-// and no stage rows; both languages. Layer: `roadmap-panel.ts`, `band.tsx`, `change-panel.ts`, `stage-detail.ts`, `help-panel.ts`
-// and `rows.tsx` (`rowsText`), called directly on the fixtures.
+// The screens' builders, pure (coordination-panels D-5, D-7, D-11, D-13, D-15; panel-readable-roadmap D-8). Suite: `plugin test
+// plugins/panel` under the desktop app's bundled binary. Invariants: the roadmap panel draws one roadmap at a time, its open lines by
+// title and state, the lines listed apart, the delivered ones folded and the changes no roadmap lists; the banner counts every
+// roadmap, an id once; a line whose state was never read says it is in progress and has no stage and no Open press; every press
+// carries its mark; the band draws the session's change line, else the roadmap line, else `◐ devkit`; the change panel (D-8), the
+// stage detail (D-9) and the help panel (D-10) draw every element of their tables from the state, the stage results, `tasks.md`, the
+// proposal's summary and the project's config, and a change whose state was not read draws one line and no stage rows; both
+// languages. Layer: `roadmap-panel.ts`, `band.tsx`, `change-panel.ts`, `stage-detail.ts`, `help-panel.ts` and `rows.tsx`
+// (`rowsText`), called directly on the fixtures.
 
 import { expect, test } from 'claude-code/testing'
 
@@ -23,11 +24,11 @@ import { helpRows } from './help-panel'
 import type { Lang } from './i18n'
 import { MOCK } from './look'
 import { parseBoard, parseState } from './model'
-import { actingCount, boardCounts, stageCount, stageMarks } from './model'
+import { stageCount } from './model'
 import type { Board, Parsed, StateEntry } from './model'
 import { readPhases } from './phases'
 import { readProject } from './project'
-import { changePress, openPress, roadmapRows, sinceLabel } from './roadmap-panel'
+import { roadmapRows, sinceLabel } from './roadmap-panel'
 import type { RoadmapCtx } from './roadmap-panel'
 import { rowsText } from './rows'
 import type { Row } from './rows'
@@ -79,683 +80,16 @@ const between = (lines: readonly string[], from: string, to: string): string[] =
 const ONE = (groups: Record<string, unknown>, more: Record<string, unknown> = {}) =>
   boardOf([{ name: 'default', file: 'openspec/roadmap.md', archived: 1, total: 3, places: null, rounds: [], groups, ...more }])
 
-// ---------------------------------------------------------------- D-7 #1 to #5: the title and each board's header
+// ---------------------------------------------------------------- D-7 #1: the title
 
-test('D-7 #1 the title bar reads devkit · manager with the Refresh button, in both languages', () => {
-  expect(textOf(FIXTURE_VIEW)[0]).toBe('devkit · manager ↻ Atualizar')
-  expect(textOf(FIXTURE_VIEW, EN)[0]).toBe('devkit · manager ↻ Refresh')
+test('D-7 #1 the title bar reads devkit · roadmaps with the Refresh button, in both languages', () => {
+  expect(textOf(FIXTURE_VIEW)[0]).toBe('devkit · roadmaps › Atualizar')
+  expect(textOf(FIXTURE_VIEW, EN)[0]).toBe('devkit · roadmaps › Refresh')
   const [title] = roadmapRows(FIXTURE_VIEW, PT_BR, CTX)
   expect(title?.kind === 'title' ? title.button?.press.action : undefined).toEqual({ kind: 'refresh' })
 })
 
-test('D-7 #2 #3 the first board has the caption of the roadmap conversation and its name, in both languages', () => {
-  expect(textOf(FIXTURE_VIEW).slice(1, 3)).toEqual(['Esta conversa cuida do roadmap', 'default'])
-  expect(textOf(FIXTURE_VIEW, EN).slice(1, 3)).toEqual(['This conversation looks after the roadmap', 'default'])
-})
-
-test('D-7 #4 each board has its own count line, in both languages', () => {
-  const lines = textOf(FIXTURE_VIEW)
-  expect(lines).toContain('69 de 74 changes arquivadas. Faltam 5.')
-  expect(lines).toContain('0 de 3 changes arquivadas. Faltam 3.')
-  expect(textOf(FIXTURE_VIEW, EN)).toContain('69 of 74 changes archived. 5 left.')
-})
-
-test('D-7 #5 the places line with a run file, in both languages', () => {
-  expect(textOf(FIXTURE_VIEW)[4]).toBe('até 4 changes ao mesmo tempo, nesta execução')
-  expect(textOf(FIXTURE_VIEW, EN)[4]).toBe('up to 4 changes at a time, in this run')
-})
-
-test('D-7 #5 the places line with no run file, in both languages', () => {
-  const v = viewOf(ONE({}))
-  expect(textOf(v)[4]).toBe('sem execução em andamento')
-  expect(textOf(v, EN)[4]).toBe('no run under way')
-})
-
-// ---------------------------------------------------------------- D-7 #6 to #8: the Now box (D-13)
-
-test('D-7 #6 the Now box is drawn once, as a box, in the first board between its places line and its rounds', () => {
-  const rows = roadmapRows(FIXTURE_VIEW, PT_BR, CTX)
-  expect(flat(rows).filter(r => r.kind === 'box')).toHaveLength(1)
-  const lines = textOf(FIXTURE_VIEW)
-  expect(lines.indexOf('Agora · você age')).toBe(5)
-  expect(lines.indexOf('Agora · você age')).toBeLessThan(lines.indexOf('Rodadas · 54 de 58 completas'))
-})
-
-test('D-7 #6 #7 #8 with nothing waiting the box reads Claude acts, nothing waits and the in-progress sum over every board, in pt-BR', () => {
-  const v = viewOf(boardOf([
-    { name: 'default', places: 4, groups: { inProgress: [{ id: 'a' }] } },
-    { name: 'named', groups: { inProgress: [{ id: 'b' }, { id: 'a' }] } },
-  ]), { a: stateOf('a'), b: stateOf('b') })
-  expect(textOf(v).slice(5, 9)).toEqual([
-    'Agora · Claude age',
-    'Nada espera a sua aprovação',
-    'As 2 changes em andamento seguem sozinhas. Quando uma precisar de você, ela aparece aqui.',
-    'Responda na conversa. O painel só mostra.',
-  ])
-})
-
-test('D-7 #6 #7 #8 with nothing waiting the box reads in English', () => {
-  const v = viewOf(ONE({ inProgress: [{ id: 'a' }] }), { a: stateOf('a') })
-  expect(textOf(v, EN).slice(5, 9)).toEqual([
-    'Now · Claude acts',
-    'Nothing waits for your approval',
-    'The 1 changes in progress go on by themselves. When one needs you, it shows here.',
-    'Answer in the conversation. The panel only shows.',
-  ])
-})
-
-test('D-7 #6 #7 one change waiting: the box reads you act, names it and carries its state\'s reason, in both languages', () => {
-  const v = viewOf(ONE({ inProgress: [{ id: 'a' }, { id: 'b' }] }), {
-    a: stateOf('a'),
-    b: stateOf('b', { state: 'waiting-for-owner', reason: { code: 'approval', text: 'espera a aprovação do plano' } }),
-  })
-  expect(textOf(v).slice(5, 8)).toEqual(['Agora · você age', 'b espera você', 'espera a aprovação do plano'])
-  expect(textOf(v, EN).slice(5, 8)).toEqual(['Now · you act', 'b waits for you', 'espera a aprovação do plano'])
-})
-
-test('D-7 #6 #7 several waiting: the box counts them and names the first with its reason, in both languages', () => {
-  const lines = textOf(FIXTURE_VIEW)
-  expect(lines.slice(5, 8)).toEqual(['Agora · você age', '2 changes esperam você', 'compozy-driver-gaps: a pasta dela está num branch com outro nome'])
-  expect(textOf(FIXTURE_VIEW, EN).slice(5, 7)).toEqual(['Now · you act', '2 changes wait for you'])
-})
-
-test('D-13 the Now box names the stuck line of default before an in-progress change waiting on a named board; the never-read line counts for nobody', () => {
-  const v = viewOf(
-    boardOf([
-      { name: 'default', groups: { inProgress: [{ id: 'unread' }], stuck: [{ id: 'k', reason: 'a step of the archive failed' }] } },
-      { name: 'named', groups: { inProgress: [{ id: 'w' }] } },
-    ]),
-    { w: stateOf('w', { state: 'waiting-for-owner', reason: { code: 'x', text: 'waits for the plan' } }) },
-  )
-  expect(textOf(v).slice(5, 8)).toEqual(['Agora · você age', '2 changes esperam você', 'k: a step of the archive failed'])
-})
-
-test('D-13 on one board an in-progress line waiting comes before a stuck line, each with its own reason', () => {
-  const groups = { inProgress: [{ id: 'w' }], stuck: [{ id: 'k', reason: 'a step of the archive failed' }] }
-  const v = viewOf(ONE(groups), { w: stateOf('w', { state: 'blocked', reason: { code: 'x', text: 'the merge setup is missing' } }) })
-  const lines = textOf(v)
-  expect(lines[7]).toBe('w: the merge setup is missing')
-  expect(between(lines, 'Travadas · 1', '')).toEqual(['◐ k', '  a step of the archive failed'])
-})
-
-// ---------------------------------------------------------------- D-7 #9: the rounds
-
-test('D-7 #9 the rounds strip: its heading counts the complete rounds of the rounds with lines, one chip per open round with its glyph and counts', () => {
-  const rows = roadmapRows(FIXTURE_VIEW, PT_BR, CTX)
-  const strip = rows.find(r => r.kind === 'wagons')
-  const chips = strip?.kind === 'wagons' ? strip.chips : []
-  expect(chips).toHaveLength(4)
-  expect(chips).toEqual(['◐ 17i 1/2', '◐ 25d 4/6', '○ 20b 0/1', '○ 28j 0/1'])
-  expect(textOf(FIXTURE_VIEW)).toContain('Rodadas · 54 de 58 completas')
-  expect(textOf(FIXTURE_VIEW, EN)).toContain('Rounds · 54 of 58 complete')
-})
-
-/** The rows of the rounds strip of a one-board view with these rounds: its heading's text form and its chips, if any. */
-const stripOf = (rounds: unknown[], text = PT_BR): { lines: string[]; chips: string[][] } => {
-  const rows = roadmapRows(viewOf(ONE({}, { rounds })), text, CTX)
-  return {
-    lines: rowsText(rows).filter(l => /^(Rodadas|Rounds)\b|completas\.$|complete\.$/.test(l)),
-    chips: rows.flatMap(r => (r.kind === 'wagons' ? [r.chips] : [])),
-  }
-}
-const round = (label: string, delivered: number, total: number) => ({ label, title: `Round ${label}`, delivered, total })
-
-test('D-7 #9 a board with no round draws neither heading nor chip row', () => {
-  expect(stripOf([])).toEqual({ lines: [], chips: [] })
-})
-
-test('D-7 #9 a round with no line is neither a wagon nor counted in either number of the heading, in both languages', () => {
-  const rounds = [round('1', 1, 1), round('2', 1, 3), round('Notes', 0, 0)]
-  expect(stripOf(rounds)).toEqual({ lines: ['Rodadas · 1 de 2 completas'], chips: [['◐ 2 1/3']] })
-  expect(stripOf(rounds, EN)).toEqual({ lines: ['Rounds · 1 of 2 complete'], chips: [['◐ 2 1/3']] })
-})
-
-test('D-7 #9 a board whose rounds all have no line draws neither heading nor chip row', () => {
-  expect(stripOf([round('Notes', 0, 0), round('Later', 0, 0)])).toEqual({ lines: [], chips: [] })
-})
-
-test('D-7 #9 a board whose every round with lines is complete draws the all-complete line and no wagon, in both languages', () => {
-  const rounds = [round('1', 1, 1), round('Notes', 0, 0), round('2', 2, 2)]
-  expect(stripOf(rounds)).toEqual({ lines: ['Rodadas · 2 de 2 completas', 'Todas as rodadas completas.'], chips: [] })
-  expect(stripOf(rounds, EN)).toEqual({ lines: ['Rounds · 2 of 2 complete', 'Every round complete.'], chips: [] })
-})
-
-test('D-7 #4 the count line with one line left reads Falta 1., in English 1 left.', () => {
-  const v = viewOf(boardOf([{ name: 'default', archived: 73, total: 74, groups: {} }]))
-  expect(textOf(v)).toContain('73 de 74 changes arquivadas. Falta 1.')
-  expect(textOf(v, EN)).toContain('73 of 74 changes archived. 1 left.')
-})
-
-test('D-7 #4 the count line with two lines left reads Faltam 2.', () => {
-  const v = viewOf(boardOf([{ name: 'default', archived: 72, total: 74, groups: {} }]))
-  expect(textOf(v)).toContain('72 de 74 changes arquivadas. Faltam 2.')
-})
-
-// ---------------------------------------------------------------- D-7 #10 to #13: In progress
-
-test('D-7 #10 the In progress heading: its count of the run\'s places, or its count alone with no run file, in both languages', () => {
-  expect(textOf(FIXTURE_VIEW)).toContain('Em andamento · 0 de 4')
-  expect(textOf(viewOf(ONE({ inProgress: [{ id: 'a' }] }), { a: stateOf('a') }))).toContain('Em andamento · 1')
-  expect(textOf(FIXTURE_VIEW, EN)).toContain('In progress · 0 of 4')
-})
-
-test('D-7 #11 #12 an in-progress line: id, stage count, stage title with its phase, who acts, and one dot per stage', () => {
-  const lines = textOf(FIXTURE_VIEW)
-  const at = lines.indexOf('◐ coordination-panels · 10 de 15 etapas ›')
-  expect(at).toBeGreaterThan(0)
-  expect(lines.slice(at + 1, at + 3)).toEqual(['  implementação, fase 2 de 6 · Claude age', '  ✓✓✓✓✓✓✓✓✓✓●○○○○'])
-})
-
-test('D-7 #11 an in-progress line in English', () => {
-  const v = viewOf(boardOf([{ name: 'panels', groups: { inProgress: [{ id: 'coordination-panels', phases: 6 }] } }]), {
-    'coordination-panels': stateOf('coordination-panels', { stageTitle: 'Implementation' }),
-  })
-  const lines = textOf(v, EN)
-  const at = lines.indexOf('◐ coordination-panels · 10 of 15 stages ›')
-  expect(lines[at + 1]).toBe('  implementation, phase 2 of 6 · Claude acts')
-})
-
-test('D-7 #11 a line with no phase count on the board has no phase part', () => {
-  const v = viewOf(ONE({ inProgress: [{ id: 'a', phases: null }] }), { a: stateOf('a') })
-  expect(textOf(v)).toContain('  implementação · Claude age')
-})
-
-test('D-7 #11 a line whose state gives no phase has no phase part', () => {
-  const v = viewOf(ONE({ inProgress: [{ id: 'a', phases: 6 }] }), { a: stateOf('a', { phase: null, stage: 'design', stageTitle: 'Design' }) })
-  expect(textOf(v)).toContain('  design · Claude age')
-})
-
-test('D-7 #11 an acting line reads you act, is tinted and its glyph has the accent; a Claude line is not tinted and green', () => {
-  const v = viewOf(ONE({ inProgress: [{ id: 'w' }, { id: 'c' }] }), { w: stateOf('w', { state: 'waiting-for-owner' }), c: stateOf('c') })
-  const lines = roadmapRows(v, PT_BR, CTX).filter((r): r is Extract<Row, { kind: 'line' }> => r.kind === 'line')
-  const w = lines.find(l => l.text === 'w')
-  const c = lines.find(l => l.text === 'c')
-  expect(w?.sub).toBe('implementação · você age')
-  expect(w?.tint).toBe(true)
-  expect(w?.glyph?.color).toBe(MOCK.accent)
-  expect(c?.tint).toBeUndefined()
-  expect(c?.glyph?.color).toBe(MOCK.done)
-})
-
-test('D-7 #12 a change with no stage list has no dots and no stage count, and still says who acts', () => {
-  const v = viewOf(ONE({ inProgress: [{ id: 'compozy-driver-gaps' }] }), { 'compozy-driver-gaps': NO_STAGES })
-  const lines = textOf(v)
-  const at = lines.indexOf('◐ compozy-driver-gaps')
-  expect(lines.slice(at + 1, at + 4)).toEqual(['  Claude age', '  esta máquina · Abrir', ''])
-})
-
-test('D-13 an in-progress line whose state was never read is drawn without dots, stage count or who-acts text', () => {
-  const v = viewOf(ONE({ inProgress: [{ id: 'unread' }] }))
-  const lines = textOf(v)
-  const at = lines.indexOf('◐ unread')
-  expect(at).toBeGreaterThan(0)
-  expect(lines[at + 1]).toBe('  esta máquina · Abrir')
-  const line = roadmapRows(v, PT_BR, CTX).find(r => r.kind === 'line')
-  expect(line?.kind === 'line' ? [line.right, line.sub, line.marks, line.glyph?.color] : []).toEqual([undefined, undefined, undefined, MOCK.pending])
-})
-
-test('D-7 #13 a line on another machine reads open on it, with no dots, no stage count and no press, in both languages', () => {
-  const v = viewOf(ONE({ inProgress: [{ id: 's', machine: 'avell' }] }))
-  const lines = textOf(v)
-  expect(between(lines, 'Em andamento · 1', '')).toEqual(['◐ s', '  aberta em avell'])
-  expect(between(textOf(v, EN), 'In progress · 1', '')).toEqual(['◐ s', '  open on avell'])
-})
-
-test('D-7 #13 a line on a machine with no name reads open on another machine, in both languages', () => {
-  const v = viewOf(ONE({ inProgress: [{ id: 's', machine: '' }] }))
-  expect(textOf(v)).toContain('  aberta em outra máquina')
-  expect(textOf(v, EN)).toContain('  open on another machine')
-})
-
-// ---------------------------------------------------------------- a line on another machine with its state (change-state-other-machine D-4, D-5)
-// Invariants: a line open on another machine whose row carries the state its machine answered reads `open on <machine>` and then its stage,
-// who acts, the stage count, the marks and the time, drawn from the row's own state only (never the pane's `states` map), with no press, no
-// machine row and no error line; its glyph and tint follow who acts, but the Now box, the counts, the owes line and the band never count it as
-// waiting for the owner. Layer: `roadmap-panel.ts` and `rows.tsx` (`rowsText`), called directly.
-
-/** The state a remote row carries: the entry its machine answered, with no stage results and no folder, 12 minutes old at the pane's clock. */
-const remoteStateOf = (id: string, fields: Partial<StateEntry> = {}): StateEntry =>
-  stateOf(id, { root: null, stageResults: null, since: new Date(AT - 12 * MINUTE).toISOString(), ...fields })
-const remoteView = (state: StateEntry | null, states: Record<string, StateEntry> = {}, machine = 'avell'): PanelsView =>
-  viewOf(ONE({ inProgress: [{ id: 's', machine, phases: 6, state }] }), states)
-
-test('change-state-other-machine AC-5 a line on another machine with a state reads open on it, then its stage and who acts, with the stage count, the marks and the time, in both languages', () => {
-  const pt = remoteStateOf('s')
-  const card = cardOf(remoteView(pt), CTX, 's')
-  expect(card?.sub).toBe('aberta em avell · implementação, fase 2 de 6 · Claude age')
-  expect(card?.right).toBe(PT_BR.roadmap.stages(stageCount(pt.stages, pt.stage) ?? -1, pt.stages?.length ?? -1))
-  expect(card?.marks).toEqual(stageMarks(pt.stages, pt.stage))
-  expect(card?.marks?.length).toBeGreaterThan(0)
-  expect(card?.time).toEqual({ text: '12 min', who: 'claude' })
-  expect(card?.press).toBeUndefined()
-  expect(card?.machine).toBeUndefined()
-  const en = remoteStateOf('s', { stageTitle: 'Implementation' })
-  const enCard = roadmapRows(remoteView(en), EN, CTX).find((r): r is Extract<Row, { kind: 'line' }> => r.kind === 'line' && r.text === 's')
-  expect(enCard?.sub).toBe('open on avell · implementation, phase 2 of 6 · Claude acts')
-  expect(enCard?.time).toEqual({ text: '12 min', who: 'claude' })
-})
-
-test('change-state-other-machine AC-5 AC-6 a line on another machine waiting for the owner has the accent and the tint, and the Now box, the counts and the owes line do not count it', () => {
-  const owner = remoteStateOf('s', { state: 'waiting-for-owner' })
-  const withState = remoteView(owner, { a: stateOf('a') })
-  const withoutState = remoteView(null, { a: stateOf('a') })
-  const card = cardOf(withState, CTX, 's')
-  expect(card?.glyph?.color).toBe(MOCK.accent)
-  expect(card?.tint).toBe(true)
-  expect(card?.sub?.endsWith('você age')).toBe(true)
-  const figures = (v: PanelsView): string[] => textOf(v).filter(l => l.startsWith('entregues ') || l.startsWith('quem deve'))
-  const lines = textOf(withState)
-  expect(lines).toContain(PT_BR.now.nothingWaits)
-  expect(figures(withState).some(l => l.includes('esperando você 0'))).toBe(true)
-  expect(figures(withState).some(l => l.startsWith('quem deve: você (0)'))).toBe(true)
-  expect(figures(withState)).toEqual(figures(withoutState))
-  expect(bandLine(withState, PT_BR)).toEqual(bandLine(withoutState, PT_BR))
-})
-
-test('change-state-other-machine AC-5 a line on a machine with no name and a state reads open on another machine first', () => {
-  const card = cardOf(remoteView(remoteStateOf('s'), {}, ''), CTX, 's')
-  expect(card?.sub?.startsWith('aberta em outra máquina · ')).toBe(true)
-  const en = roadmapRows(remoteView(remoteStateOf('s'), {}, ''), EN, CTX).find((r): r is Extract<Row, { kind: 'line' }> => r.kind === 'line' && r.text === 's')
-  expect(en?.sub?.startsWith('open on another machine · ')).toBe(true)
-})
-
-test('change-state-other-machine AC-5 a line on another machine draws its row\'s state only, never the pane\'s states map', () => {
-  const row = remoteStateOf('s', { stage: 'proposal', stageTitle: 'Proposta' })
-  const card = cardOf(remoteView(row, { s: stateOf('s') }), CTX, 's')
-  const alone = cardOf(remoteView(row), CTX, 's')
-  expect(card?.sub).toContain('proposta')
-  expect(card?.sub).not.toContain('implementação')
-  expect(card).toEqual(alone)
-})
-
-test('change-state-other-machine AC-5 the real board of D-10 draws the remote cards of aaa and zzz from avel\'s answer', () => {
-  const board = valueOf(parseBoard(REMOTE_BOARD_STDOUT))
-  const view = viewOf(board)
-  const roadmapRow = board.roadmaps[0]?.groups.inProgress.find(r => r.id === 'aaa')
-  const outsideRow = board.outside.find(r => r.id === 'zzz')
-  for (const [id, row] of [['aaa', roadmapRow], ['zzz', outsideRow]] as const) {
-    const state = row?.state
-    expect(row?.machine).toBe('avel')
-    if (state === null || state === undefined) throw new Error(`the capture carries no state for ${id}`)
-    const card = roadmapRows(view, EN, CTX).find((r): r is Extract<Row, { kind: 'line' }> => r.kind === 'line' && r.text === id)
-    expect(card?.sub?.startsWith('open on avel · ')).toBe(true)
-    expect(card?.sub?.endsWith('you act')).toBe(true)
-    expect(card?.right).toBe(EN.roadmap.stages(stageCount(state.stages, state.stage) ?? -1, state.stages?.length ?? -1))
-    expect(card?.marks).toEqual(stageMarks(state.stages, state.stage))
-    expect(card?.marks?.length).toBeGreaterThan(0)
-    expect(card?.press).toBeUndefined()
-  }
-})
-
-// ---------------------------------------------------------------- the machine row of a card (panels-board-extras 2.4)
-// Invariants: every card of this clone under In progress carries a machine row (the name the pane was given, else `this machine`) with
-// an Open press that shows that change's panel; its id's press stays `changePress`; a card on another machine has neither; the age is
-// the `since` label as before (no new field is read). Layer: `roadmap-panel.ts` and `rows.tsx` (`rowsText`), called directly.
-
-const MESA: RoadmapCtx = { ...CTX, machine: 'mesa-7' }
-const cardOf = (v: PanelsView, ctx: RoadmapCtx, id: string): Extract<Row, { kind: 'line' }> | undefined =>
-  roadmapRows(v, PT_BR, ctx).find((r): r is Extract<Row, { kind: 'line' }> => r.kind === 'line' && r.text === id)
-
-test('panels-board-extras 2.4 a card of this clone reads its head, sub and marks as before, then its machine and Open, in both languages', () => {
-  const v = viewOf(ONE({ inProgress: [{ id: 'coordination-panels', phases: 6 }] }), { 'coordination-panels': PANELS })
-  const without = textOf(v, PT_BR, CTX)
-  const at = without.indexOf('◐ coordination-panels · 10 de 15 etapas ›')
-  expect(at).toBeGreaterThan(0)
-  const card = (lines: string[]): string[] => lines.slice(at, at + 4)
-  const withName = textOf(v, PT_BR, MESA)
-  expect(card(withName).slice(0, 3)).toEqual(card(without).slice(0, 3))
-  expect(card(withName)[3]).toBe('  mesa-7 · Abrir')
-  const en = textOf(v, EN, MESA)
-  expect(en[en.findIndex(l => l.startsWith('◐ coordination-panels')) + 3]).toBe('  mesa-7 · Open')
-})
-
-test('panels-board-extras 2.4 a card keeps its id\'s change press and its Open press is open:<id> with the same action', () => {
-  const v = viewOf(ONE({ inProgress: [{ id: 'coordination-panels' }] }), { 'coordination-panels': PANELS })
-  const card = cardOf(v, MESA, 'coordination-panels')
-  expect(card?.press).toEqual(changePress('coordination-panels'))
-  expect(card?.machine?.open?.press).toEqual({ key: 'open:coordination-panels', action: { kind: 'change', id: 'coordination-panels' } })
-  expect(openPress('a')).toEqual({ key: 'open:a', action: { kind: 'change', id: 'a' } })
-  expect(card?.machine).toMatchObject({ text: 'mesa-7', open: { label: 'Abrir' } })
-})
-
-test('panels-board-extras 2.4 with no machine in the context a card reads this machine, in both languages', () => {
-  const v = viewOf(ONE({ inProgress: [{ id: 'coordination-panels' }] }), { 'coordination-panels': PANELS })
-  expect(textOf(v)).toContain('  esta máquina · Abrir')
-  expect(textOf(v, EN)).toContain('  this machine · Open')
-  expect(cardOf(v, CTX, 'coordination-panels')?.machine?.text).toBe('esta máquina')
-})
-
-test('panels-board-extras 2.4 a card whose state was never read carries the row and its press, and no right, sub or marks', () => {
-  const v = viewOf(ONE({ inProgress: [{ id: 'unread' }] }))
-  const card = cardOf(v, MESA, 'unread')
-  expect(card?.machine).toEqual({ text: 'mesa-7', open: { label: 'Abrir', press: openPress('unread') } })
-  expect([card?.right, card?.sub, card?.marks]).toEqual([undefined, undefined, undefined])
-  expect(card?.press).toEqual(changePress('unread'))
-})
-
-test('panels-board-extras 2.4 a card on another machine, named or not, has no machine row and no press', () => {
-  const v = viewOf(ONE({ inProgress: [{ id: 's', machine: 'avell' }, { id: 't', machine: '' }] }))
-  for (const id of ['s', 't']) {
-    const card = cardOf(v, MESA, id)
-    expect(card).toBeDefined()
-    expect(card?.machine).toBeUndefined()
-    expect(card?.press).toBeUndefined()
-  }
-  expect(between(textOf(v, PT_BR, MESA), 'Em andamento · 2', '')).toEqual(['◐ s', '  aberta em avell', '◐ t', '  aberta em outra máquina'])
-})
-
-test('panels-board-extras 2.4 AC-5 a card whose state began 12 minutes ago reads the same sub line and time with and without a machine', () => {
-  const v = viewOf(ONE({ inProgress: [{ id: 'a' }] }), { a: stateOf('a', { since: new Date(AT - 12 * MINUTE).toISOString() }) })
-  const bare = cardOf(v, CTX, 'a')
-  const named = cardOf(v, MESA, 'a')
-  expect(named?.sub).toBe(bare?.sub)
-  expect(named?.time).toEqual({ text: '12 min', who: 'claude' })
-  expect(named?.time).toEqual(bare?.time)
-})
-
-// ---------------------------------------------------------------- D-7 #14 to #17: the other groups
-
-test('D-7 #14 Ready to start: its count, one line per change, the first next in line, in both languages', () => {
-  const suite = viewOf(boardOf([{ name: 'suite', groups: { ready: [{ id: 'a' }, { id: 'b' }] } }]))
-  expect(between(textOf(suite), 'Prontas para começar · 2', '')).toEqual(['○ a · próxima da fila', '○ b'])
-  expect(between(textOf(suite, EN), 'Ready to start · 2', '')).toEqual(['○ a · next in line', '○ b'])
-})
-
-test('D-7 #14 an empty group draws its heading with 0 and no line', () => {
-  expect(between(textOf(viewOf(ONE({}))), 'Prontas para começar · 0', 'Esperando outra change · 0')).toEqual([''])
-})
-
-test('D-7 #15 Waiting for another change: its count and each line with the change it waits for, in both languages', () => {
-  const v = viewOf(ONE({ waiting: [{ id: 'coordination-cleanup', waitsFor: 'coordination-panels' }] }))
-  expect(between(textOf(v), 'Esperando outra change · 1', '')).toEqual(['○ coordination-cleanup', '  depois de coordination-panels'])
-  expect(between(textOf(v, EN), 'Waiting for another change · 1', '')).toEqual(['○ coordination-cleanup', '  after coordination-panels'])
-})
-
-test('D-7 #16 Stuck with a line carries its reason, in both languages', () => {
-  const v = viewOf(ONE({ stuck: [{ id: 'helper-conductor', reason: 'a pasta dela está num branch com outro nome' }] }))
-  expect(between(textOf(v), 'Travadas · 1', '')).toEqual(['◐ helper-conductor', '  a pasta dela está num branch com outro nome'])
-  expect(between(textOf(v, EN), 'Stuck · 1', '')).toEqual(['◐ helper-conductor', '  a pasta dela está num branch com outro nome'])
-})
-
-test('D-7 #16 an empty Stuck draws its empty line, in both languages', () => {
-  expect(between(textOf(viewOf(ONE({}))), 'Travadas · 0', '')).toEqual(['Nenhuma. Uma change travada aparece aqui com o motivo.'])
-  expect(between(textOf(viewOf(ONE({})), EN), 'Stuck · 0', '')).toEqual(['None. A stuck change shows here with its reason.'])
-})
-
-test('D-7 #17 the Archived fold is folded by default: its count and no id, and its press unfolds that board', () => {
-  const lines = textOf(FIXTURE_VIEW)
-  expect(lines).toContain('› Arquivadas · 69')
-  expect(lines).not.toContain('✓ split-roadmaps')
-  const fold = roadmapRows(FIXTURE_VIEW, PT_BR, CTX).find(r => r.kind === 'heading' && r.text === '› Arquivadas' && r.right === '69')
-  expect(fold?.kind === 'heading' ? fold.press?.action : undefined).toEqual({ kind: 'unfold', key: 'archived:default' })
-})
-
-test('D-7 #17 unfolded with 69 archived: the 20 newest ids, then … and 49 more, in both languages', () => {
-  const ctx = { ...CTX, unfolded: { 'archived:default': true } }
-  const lines = between(textOf(FIXTURE_VIEW, PT_BR, ctx), '› Arquivadas · 69', '')
-  expect(lines).toHaveLength(21)
-  expect(lines[0]).toBe('✓ split-roadmaps')
-  expect(lines[19]).toBe('✓ stage-ceiling-consecutive')
-  expect(lines[20]).toBe('… e 49 mais')
-  expect(between(textOf(FIXTURE_VIEW, EN, ctx), '› Archived · 69', '').at(-1)).toBe('… and 49 more')
-})
-
-test('D-7 #17 unfolded with 20 archived: every id and no more line', () => {
-  const ids = Array.from({ length: 20 }, (_, i) => `c${i}`)
-  const v = viewOf(ONE({ archived: ids }, { archived: 20, total: 20 }))
-  const lines = between(textOf(v, PT_BR, { ...CTX, unfolded: { 'archived:default': true } }), '› Arquivadas · 20', '')
-  expect(lines).toEqual(ids.map(id => `✓ ${id}`))
-})
-
-test('D-7 #17 unfolded with 21 archived: 20 ids and … e 1 mais', () => {
-  const ids = Array.from({ length: 21 }, (_, i) => `c${i}`)
-  const v = viewOf(ONE({ archived: ids }, { archived: 21, total: 21 }))
-  const lines = between(textOf(v, PT_BR, { ...CTX, unfolded: { 'archived:default': true } }), '› Arquivadas · 21', '')
-  expect(lines).toHaveLength(21)
-  expect(lines.at(-1)).toBe('… e 1 mais')
-})
-
-// ---------------------------------------------------------------- D-7 #18 to #20, and the lines with no board
-
-test('D-7 #18 every board of the read in order, each next one under a two-row space and the caption Roadmap, in both languages', () => {
-  const rows = roadmapRows(FIXTURE_VIEW, PT_BR, CTX)
-  const names = ['default', 'compozy', 'coordinator', 'panels', 'suite', 'train']
-  const titleAt = names.map(name => rows.findIndex(r => r.kind === 'text' && r.text === name))
-  expect(titleAt.every(i => i > 0)).toBe(true)
-  expect(titleAt).toEqual([...titleAt].sort((a, b) => a - b))
-  for (const at of titleAt.slice(1)) {
-    expect(rows[at - 1]).toMatchObject({ kind: 'caption', text: 'Roadmap' })
-    expect(rows[at - 2]).toMatchObject({ kind: 'space', rows: 2 })
-  }
-  expect(rowsText(roadmapRows(FIXTURE_VIEW, EN, CTX)).filter(l => l === 'Roadmap')).toHaveLength(5)
-})
-
-test('D-7 #19 the help link is drawn once, after the last board, in both languages', () => {
-  const lines = textOf(FIXTURE_VIEW)
-  expect(lines.filter(l => l === '› Como usar · comandos')).toHaveLength(1)
-  expect(lines.indexOf('› Como usar · comandos')).toBeGreaterThan(lines.lastIndexOf('› Arquivadas · 0'))
-  expect(textOf(FIXTURE_VIEW, EN)).toContain('› How to use · commands')
-})
-
-// ---------------------------------------------------------------- panels-board-extras 1.3: the counts line and the who-owes line
-// Invariants: the counts line is drawn once, over every board, right after the Now box and before the first rounds strip; the who-owes
-// line is drawn once, after the last board and an empty line, then the help link's own space; its figures are the Now box's count and
-// the working count; with no roadmap neither is drawn.
-
-/** The spec delta's "Two boards": `default` and `alpha`. */
-const TWO_BOARDS_VIEW = viewOf(
-  boardOf([
-    {
-      name: 'default',
-      archived: 3,
-      total: 12,
-      groups: {
-        inProgress: [{ id: 'a' }, { id: 'w' }, { id: 's', machine: 'avell' }, { id: 'u' }],
-        ready: [{ id: 'r1' }, { id: 'r2' }],
-        waiting: [{ id: 'x', waitsFor: 'a' }],
-        stuck: [{ id: 'k', reason: 'r' }],
-      },
-    },
-    { name: 'alpha', archived: 2, total: 5, groups: { inProgress: [{ id: 'a' }], ready: [{ id: 'r1' }, { id: 'r3' }] } },
-  ]),
-  { a: stateOf('a'), w: stateOf('w', { state: 'waiting-for-owner' }) },
-)
-const COUNTS_PT = 'entregues 5 · trabalhando 3 · esperando você 2 · na fila 3 · esperando outra change 1'
-const COUNTS_EN = 'delivered 5 · working 3 · waiting for you 2 · in line 3 · waiting on another change 1'
-
-test('panels-board-extras the counts line of two boards reads right after the Now box and before an empty line, in both languages', () => {
-  const pt = textOf(TWO_BOARDS_VIEW)
-  expect(pt.slice(8, 11)).toEqual(['Responda na conversa. O painel só mostra.', COUNTS_PT, ''])
-  expect(pt.filter(l => l === COUNTS_PT)).toHaveLength(1)
-  const en = textOf(TWO_BOARDS_VIEW, EN)
-  expect(en.slice(8, 11)).toEqual(['Answer in the conversation. The panel only shows.', COUNTS_EN, ''])
-  expect(en.filter(l => l === COUNTS_EN)).toHaveLength(1)
-})
-
-test('panels-board-extras on the fixture\'s six boards the counts line is line 9, drawn once, before the rounds, and lines 0 to 8 read as before', () => {
-  const lines = textOf(FIXTURE_VIEW)
-  expect(lines[9]).toBe('entregues 69 · trabalhando 1 · esperando você 2 · na fila 9 · esperando outra change 1')
-  expect(lines.filter(l => l.startsWith('entregues '))).toHaveLength(1)
-  expect(lines.indexOf(lines[9] ?? '')).toBeLessThan(lines.indexOf('Rodadas · 54 de 58 completas'))
-  expect(lines.slice(0, 9)).toEqual([
-    'devkit · manager ↻ Atualizar',
-    'Esta conversa cuida do roadmap',
-    'default',
-    '69 de 74 changes arquivadas. Faltam 5.',
-    'até 4 changes ao mesmo tempo, nesta execução',
-    'Agora · você age',
-    '2 changes esperam você',
-    'compozy-driver-gaps: a pasta dela está num branch com outro nome',
-    'Responda na conversa. O painel só mostra.',
-  ])
-})
-
-test('panels-board-extras the who-owes line of two boards follows alpha\'s last line and an empty line, then the help link\'s space and the link', () => {
-  const pt = textOf(TWO_BOARDS_VIEW)
-  const at = pt.indexOf('quem deve: você (2) · agentes (3)')
-  expect(at).toBeGreaterThan(0)
-  expect(pt[at - 1]).toBe('')
-  expect(pt[at - 2]).not.toBe('')
-  expect(pt[at + 1]).toBe('')
-  expect(pt[at + 2]).toBe('› Como usar · comandos')
-  expect(textOf(TWO_BOARDS_VIEW, EN)).toContain('who owes: you (2) · agents (3)')
-})
-
-test('panels-board-extras nothing waits: the who-owes line reads you (0) and the two running changes as agents', () => {
-  const v = viewOf(ONE({ inProgress: [{ id: 'a' }, { id: 'b' }] }), { a: stateOf('a'), b: stateOf('b') })
-  expect(textOf(v, EN)).toContain('who owes: you (0) · agents (2)')
-})
-
-test('panels-board-extras on the fixture the who-owes figures equal actingCount and the working count', () => {
-  const states = { 'coordination-panels': PANELS }
-  const counts = boardCounts(FIXTURE, states)
-  expect(counts.forYou).toBe(actingCount(FIXTURE, states))
-  // the fixture's one outside row is never read: it adds one to the agents figure and nothing to the owner's
-  expect(textOf(FIXTURE_VIEW)).toContain(`quem deve: você (${actingCount(FIXTURE, states)}) · agentes (${counts.working + 1})`)
-})
-
-test('panels-board-extras a board list with no roadmap draws neither the counts line nor the who-owes line', () => {
-  const lines = textOf(viewOf(boardOf([])))
-  expect(lines.filter(l => l.startsWith('entregues ') || l.startsWith('quem deve'))).toEqual([])
-  const en = textOf(viewOf(boardOf([])), EN)
-  expect(en.filter(l => l.startsWith('delivered ') || l.startsWith('who owes'))).toEqual([])
-})
-
-// ---------------------------------------------------------------- board-change-outside-roadmaps 2.3: the block of the changes no roadmap lists
-// Invariants (AC-6): the block is drawn once, after the last board and before the who-owes line, its heading counting its rows and
-// followed by its note; each row is drawn as an In-progress line under its own key, so a row of this clone presses to its change's
-// panel and carries the machine row, and a row on another machine reads `aberta em <machine>` with none; with no row nothing is drawn.
-// Layer: `roadmap-panel.ts` and `rows.tsx` (`rowsText`), called directly.
-
-/** `TWO_BOARDS_VIEW`'s boards with these rows under `outside`, and its states read with these more. */
-const OUTSIDE_BOARD = TWO_BOARDS_VIEW.boards?.value
-const outsideViewOf = (outside: Board['outside'], states: Record<string, StateEntry> = {}): PanelsView => {
-  if (OUTSIDE_BOARD === undefined) throw new Error('no board')
-  return viewOf({ ...OUTSIDE_BOARD, outside }, { a: stateOf('a'), w: stateOf('w', { state: 'waiting-for-owner' }), ...states })
-}
-const LOOSE = { id: 'o1', machine: null, phases: null, state: null }
-const AVELL = { id: 'av', machine: 'avell', phases: null, state: null }
-const OWES_PT = 'quem deve: você (2) · agentes (5)'
-
-test('outside P-4 the block follows alpha\'s last line and precedes the who-owes line, its heading counting the rows, in both languages', () => {
-  const v = outsideViewOf([LOOSE, { ...LOOSE, id: 'o2' }])
-  const pt = textOf(v)
-  const at = pt.indexOf('Fora dos roadmaps · 2')
-  expect(at).toBeGreaterThan(0)
-  expect(pt.slice(at - 2, at)).toEqual(['› Arquivadas · 2', ''])
-  expect(pt.slice(at, at + 4)).toEqual(['Fora dos roadmaps · 2', 'Changes não terminadas que nenhum roadmap lista', '◐ o1', '  esta máquina · Abrir'])
-  expect(pt.indexOf(OWES_PT)).toBeGreaterThan(pt.indexOf('◐ o2'))
-  expect(pt.filter(l => l.startsWith('Fora dos roadmaps'))).toHaveLength(1)
-  const en = textOf(v, EN)
-  expect(en.slice(en.indexOf('Outside the roadmaps · 2'), en.indexOf('Outside the roadmaps · 2') + 2)).toEqual(['Outside the roadmaps · 2', 'Unfinished changes that no roadmap lists'])
-  expect(en.indexOf('who owes: you (2) · agents (5)')).toBeGreaterThan(en.indexOf('Outside the roadmaps · 2'))
-  const heading = roadmapRows(v, PT_BR, CTX).find(r => r.kind === 'heading' && r.key === 'outside:heading')
-  expect(heading?.kind === 'heading' ? heading.right : undefined).toBe('2')
-})
-
-test('outside P-5 a row of this clone is the line In progress gives, but its key: a read card, a never-read card and the machine row', () => {
-  const read = stateOf('o1', { state: 'waiting-for-owner' })
-  const v = outsideViewOf([LOOSE, { ...LOOSE, id: 'o2' }], { o1: read })
-  const outside = cardOf(v, CTX, 'o1')
-  const onBoard = cardOf(viewOf(ONE({ inProgress: [{ id: 'o1' }] }), { o1: read }), CTX, 'o1')
-  expect(outside).toBeDefined()
-  expect(outside?.key).toBe('outside:line:o1')
-  expect({ ...outside, key: '' }).toEqual({ ...onBoard, key: '' })
-  expect(outside?.tint).toBe(true)
-  const unread = cardOf(v, CTX, 'o2')
-  expect(unread?.key).toBe('outside:line:o2')
-  expect(unread?.machine).toEqual({ text: 'esta máquina', open: { label: 'Abrir', press: openPress('o2') } })
-  expect([unread?.right, unread?.sub, unread?.marks]).toEqual([undefined, undefined, undefined])
-})
-
-test('outside P-6 the outside line and its Abrir press show that change\'s panel', () => {
-  const card = cardOf(outsideViewOf([LOOSE]), CTX, 'o1')
-  expect(card?.press).toEqual(changePress('o1'))
-  expect(card?.press).toEqual({ key: 'change:o1', action: { kind: 'change', id: 'o1' } })
-  expect(card?.machine?.open?.press).toEqual({ key: 'open:o1', action: { kind: 'change', id: 'o1' } })
-})
-
-test('outside P-7 a row on avell reads aberta em avell with no press and no machine row, in both languages', () => {
-  const v = outsideViewOf([AVELL])
-  const card = cardOf(v, CTX, 'av')
-  expect(card?.key).toBe('outside:line:av')
-  expect([card?.press, card?.machine]).toEqual([undefined, undefined])
-  expect(between(textOf(v), 'Fora dos roadmaps · 1', '')).toEqual(['Changes não terminadas que nenhum roadmap lista', '◐ av', '  aberta em avell'])
-  expect(between(textOf(v, EN), 'Outside the roadmaps · 1', '')).toEqual(['Unfinished changes that no roadmap lists', '◐ av', '  open on avell'])
-})
-
-test('outside P-8 with outside empty or missing no row of the block is drawn and the text is the text without it', () => {
-  const without = valueOf(parseBoard(JSON.stringify({ version: 1, roadmaps: [{ name: 'default', groups: {} }], invalid: [] })))
-  const empty = valueOf(parseBoard(JSON.stringify({ version: 1, roadmaps: [{ name: 'default', groups: {} }], invalid: [], outside: [] })))
-  for (const board of [without, empty]) {
-    const v = viewOf(board)
-    expect(roadmapRows(v, PT_BR, CTX).filter(r => r.key.startsWith('outside'))).toEqual([])
-    expect(textOf(v).filter(l => l.startsWith('Fora dos roadmaps') || l.startsWith('Changes não terminadas'))).toEqual([])
-  }
-  expect(textOf(viewOf(without))).toEqual(textOf(viewOf(empty)))
-})
-
-// Invariants (AC-7): the who-owes line counts the outside changes too (one waiting for the owner in n, any other in m, an archived one in
-// neither); the five counts, the Now box and the band count the roadmaps only. Layer: `roadmapRows` and `bandLine`, called directly.
-
-/** `TWO_BOARDS_VIEW`'s four outside rows: o1 waits for the owner, o2 runs, o3 was never read, o4 is open on avell. */
-const OWING = [LOOSE, { ...LOOSE, id: 'o2' }, { ...LOOSE, id: 'o3' }, { ...LOOSE, id: 'o4', machine: 'avell' }]
-const OWING_STATES = { o1: stateOf('o1', { state: 'waiting-for-owner' }), o2: stateOf('o2', { state: 'running' }) }
-
-test('outside P-19 the who-owes line of Two boards with o1 to o4 reads you (3) and agents (6), in both languages', () => {
-  const v = outsideViewOf(OWING, OWING_STATES)
-  expect(textOf(v)).toContain('quem deve: você (3) · agentes (6)')
-  expect(textOf(v, EN)).toContain('who owes: you (3) · agents (6)')
-})
-
-test('change-state-other-machine AC-5 AC-6 an outside row on avell waiting for the owner draws its state, and the owes line counts it among the agents', () => {
-  const owner = remoteStateOf('av', { state: 'waiting-for-owner' })
-  const av = { ...AVELL, phases: 6, state: owner }
-  const v = outsideViewOf([av], OWING_STATES)
-  const card = cardOf(v, CTX, 'av')
-  expect(card?.sub?.startsWith('aberta em avell · ')).toBe(true)
-  expect(card?.sub?.endsWith('você age')).toBe(true)
-  expect(card?.glyph?.color).toBe(MOCK.accent)
-  expect(card?.tint).toBe(true)
-  expect(card?.press).toBeUndefined()
-  expect(card?.machine).toBeUndefined()
-  // the owes line of Two boards with that row alone reads you (2) and agents (4): the row is an agent whatever its state says
-  expect(textOf(v)).toContain('quem deve: você (2) · agentes (4)')
-  // the same row among the four of OWING, only o4 (on avell) carrying that state
-  const four = outsideViewOf(OWING.map(o => (o.id === 'o4' ? { ...o, phases: 6, state: remoteStateOf('o4', { state: 'waiting-for-owner' }) } : o)), OWING_STATES)
-  const bare = outsideViewOf(OWING, OWING_STATES)
-  const figures = (view: PanelsView): string[] => textOf(view).filter(l => l.startsWith('entregues ') || l.startsWith('quem deve'))
-  expect(figures(four)).toEqual(figures(bare))
-  expect(textOf(four).slice(0, 9)).toEqual(textOf(bare).slice(0, 9))
-  expect(bandLine(four, PT_BR)).toEqual(bandLine(bare, PT_BR))
-})
-
-test('outside P-20 the counts line, the Now box and the band read the same with outside changes', () => {
-  const without = outsideViewOf([], OWING_STATES)
-  const withRows = outsideViewOf(OWING, OWING_STATES)
-  const countsOf = (v: PanelsView): string[] => textOf(v).filter(l => l.startsWith('entregues '))
-  expect(countsOf(withRows)).toEqual([COUNTS_PT])
-  expect(countsOf(withRows)).toEqual(countsOf(without))
-  expect(textOf(withRows).slice(0, 9)).toEqual(textOf(without).slice(0, 9))
-  expect(bandLine(withRows, PT_BR)).toEqual(bandLine(without, PT_BR))
-})
-
-test('outside P-11 on the fixture the block sits after the last board and before the who-owes line', () => {
-  const lines = textOf(FIXTURE_VIEW)
-  const at = lines.indexOf('Fora dos roadmaps · 1')
-  const lastBoardEnd = lines.map(l => l.startsWith('› Arquivadas')).lastIndexOf(true)
-  expect(at).toBeGreaterThan(lastBoardEnd)
-  expect(lines.slice(at, at + 3)).toEqual(['Fora dos roadmaps · 1', 'Changes não terminadas que nenhum roadmap lista', '◐ roadmap-run-preopens-sessions'])
-  expect(lines.findIndex(l => l.startsWith('quem deve'))).toBeGreaterThan(at + 2)
-})
-
-test('panels-board-extras one board with its Archived unfolded lists its ids, an empty line, then the who-owes line', () => {
-  const v = viewOf(ONE({ archived: ['c1', 'c2'], inProgress: [{ id: 'a' }] }, { archived: 2, total: 3 }), { a: stateOf('a') })
-  const lines = textOf(v, PT_BR, { ...CTX, unfolded: { 'archived:default': true } })
-  const at = lines.indexOf('quem deve: você (0) · agentes (1)')
-  expect(at).toBeGreaterThan(0)
-  expect(lines.slice(at - 3, at)).toEqual(['✓ c1', '✓ c2', ''])
-})
+// ---------------------------------------------------------------- D-7 #20, and the lines with no board
 
 test('D-7 #20 the footer: updated and next, in whole minutes, in both languages', () => {
   expect(textOf(FIXTURE_VIEW).at(-1)).toBe('Atualizado agora · próxima em 5 min')
@@ -771,8 +105,21 @@ test('D-7 #20 the footer while a read is under way, and while the reads are paus
   expect(textOf(paused, EN).at(-1)).toBe('Reads paused: GitHub limited the calls. Back in 15 min.')
 })
 
+// The help link's invariants of D-7 #19 go on with the new row kind (a press): once, after the last section, opening the help panel.
+test('D-7 #19 the help link is drawn once, after the selected roadmap\'s sections and the outside block, in both languages', () => {
+  const lines = textOf(FIXTURE_VIEW)
+  expect(lines.filter(l => l === '› Como usar · comandos')).toHaveLength(1)
+  expect(lines.indexOf('› Como usar · comandos')).toBeGreaterThan(lines.indexOf('Fora dos roadmaps · 1'))
+  expect(textOf(FIXTURE_VIEW, EN)).toContain('› How to use · commands')
+})
+
+test('D-7 #19 the roadmap panel\'s help press opens the help panel', () => {
+  const help = roadmapRows(FIXTURE_VIEW, PT_BR, CTX).find(r => r.key === 'help')
+  expect(help?.kind === 'press' ? help.press.action : undefined).toEqual({ kind: 'help' })
+})
+
 test('D-7 before any read the panel is its title and the not-read footer', () => {
-  expect(textOf({ kind: 'report', errors: { states: {} } })).toEqual(['devkit · manager ↻ Atualizar', '', 'Nada lido ainda.'])
+  expect(textOf({ kind: 'report', errors: { states: {} } })).toEqual(['devkit · roadmaps › Atualizar', '', 'Nada lido ainda.'])
 })
 
 test('D-7 a project with no roadmap reads it has none, in both languages', () => {
@@ -789,16 +136,585 @@ test('D-7 an invalid roadmap file is one line naming it, in both languages', () 
 
 test('D-7 the board\'s error line is drawn under the title, above the last good boards, in both languages', () => {
   const v = { ...FIXTURE_VIEW, errors: { board: { kind: 'failed', line: 'boom' }, states: {} } } satisfies PanelsView
-  expect(textOf(v).slice(1, 3)).toEqual(['Não foi possível ler o roadmap: boom', 'Esta conversa cuida do roadmap'])
+  expect(textOf(v).slice(1, 4)).toEqual(['Não foi possível ler o roadmap: boom', '', '2 changes esperam você · 1 em andamento'])
   expect(textOf(v, EN)[1]).toBe('Could not read the roadmap: boom')
 })
 
 test('D-7 a state\'s error line is drawn right above that change\'s line, which keeps its last good state, in both languages', () => {
-  const v = viewOf(ONE({ inProgress: [{ id: 'a' }, { id: 'b' }] }), { a: stateOf('a'), b: stateOf('b') }, { errors: { states: { b: { kind: 'failed', line: 'boom' } } } })
+  const board = boardOf([rm('default', ['a', 'b'], { groups: { inProgress: [{ id: 'a', machine: null }, { id: 'b', machine: null }] } })])
+  const v = viewOf(board, { a: stateOf('a'), b: stateOf('b') }, { errors: { states: { b: { kind: 'failed', line: 'boom' } } } })
   const lines = textOf(v)
-  const at = lines.indexOf('◐ b · 10 de 15 etapas ›')
+  const at = lines.indexOf('› b')
   expect(lines[at - 1]).toBe('Não foi possível ler o estado de b: boom')
   expect(textOf(v, EN)).toContain('Could not read the state of b: boom')
+})
+
+// ---------------------------------------------------------------- the roadmap screen: one roadmap at a time (panel-readable-roadmap D-8, D-9)
+// Invariants: one choice per roadmap and the sections of the selected one only, in the order of D-8; the count is the board's `left`;
+// every open line is drawn by its title with its state in words and unfolds at a press; every press carries one mark and no text
+// does; no round, group heading or empty group is drawn. Layer: `roadmap-panel.ts` and `rows.tsx` (`rowsText`), called directly.
+
+/** A roadmap of the board: its name, its open lines (`[id, title]`, or an object) and anything else. */
+const rm = (name: string, open: (string | Record<string, unknown>)[] = [], more: Record<string, unknown> = {}): Record<string, unknown> => ({
+  name,
+  file: name === 'default' ? 'openspec/roadmap.md' : `openspec/roadmaps/${name}.md`,
+  total: open.length + 2,
+  left: open.length,
+  title: null,
+  about: null,
+  openLines: open.map(l => (typeof l === 'string' ? { id: l, title: null, description: null, text: '' } : { title: null, description: null, text: '', ...l })),
+  outsideLines: [],
+  ...more,
+  groups: { inProgress: [], ready: [], waiting: [], stuck: [], archived: [], ...(more.groups as Record<string, unknown> | undefined) },
+})
+const boardWithOutside = (roadmaps: unknown[], outside: unknown[] = []): Board => valueOf(parseBoard(JSON.stringify({ version: 1, roadmaps, invalid: [], outside })))
+/** The keys of the drawn rows but the spaces. */
+const keysOf = (v: PanelsView, ctx: RoadmapCtx = CTX): string[] => roadmapRows(v, PT_BR, ctx).filter(r => r.kind !== 'space').map(r => r.key)
+/** The lines of the screen with no empty one. */
+const screen = (v: PanelsView, text = PT_BR, ctx: RoadmapCtx = CTX): string[] => textOf(v, text, ctx).filter(l => l !== '')
+const unfoldedCtx = (...keys: string[]): RoadmapCtx => ({ ...CTX, unfolded: Object.fromEntries(keys.map(k => [k, true])) })
+const rowOf = (v: PanelsView, key: string, ctx: RoadmapCtx = CTX, text = PT_BR): Row | undefined => flat(roadmapRows(v, text, ctx)).find(r => r.key === key)
+const pressRow = (v: PanelsView, key: string, ctx: RoadmapCtx = CTX, text = PT_BR): Extract<Row, { kind: 'press' }> | undefined => {
+  const row = rowOf(v, key, ctx, text)
+  return row?.kind === 'press' ? row : undefined
+}
+
+const SIX = boardOf([
+  rm('default', ['d1']),
+  rm('compozy'),
+  rm('coordinator', ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9'], { title: 'Coordenação' }),
+  rm('panels', ['p1', 'p2', 'p3'], { title: 'Painel' }),
+  rm('suite'),
+  rm('train'),
+])
+const choicesRow = (v: PanelsView, ctx: RoadmapCtx = CTX): Extract<Row, { kind: 'choices' }> | undefined => {
+  const row = rowOf(v, 'choices', ctx)
+  return row?.kind === 'choices' ? row : undefined
+}
+
+test('S-1 one choice per roadmap with its count, more open lines first, the selected one marked ⌄, and only its sections', () => {
+  const v = viewOf(SIX)
+  expect(choicesRow(v)?.choices.map(c => c.label)).toEqual(['⌄ Coordenação 9', '› Painel 3', '› default 1', '› compozy 0', '› suite 0', '› train 0'])
+  expect(choicesRow(v)?.choices.map(c => c.selected)).toEqual([true, false, false, false, false, false])
+  expect(choicesRow(v)?.choices[1]?.press).toEqual({ key: 'pick:panels', action: { kind: 'pick', name: 'panels' } })
+  expect(keysOf(v).filter(k => k.startsWith('line:')).every(k => k.startsWith('line:coordinator:'))).toBe(true)
+  const picked = viewOf(SIX)
+  expect(choicesRow(picked, { ...CTX, picked: 'panels' })?.choices.map(c => c.label)[1]).toBe('⌄ Painel 3')
+  expect(keysOf(picked, { ...CTX, picked: 'panels' }).filter(k => k.startsWith('line:'))).toEqual(['line:panels:p1', 'line:panels:p2', 'line:panels:p3'])
+})
+
+test('S-1 the session\'s change picks the first roadmap that lists it', () => {
+  expect(keysOf(viewOf(SIX), { ...CTX, session: 'p2' }).filter(k => k.startsWith('line:'))[0]).toBe('line:panels:p1')
+})
+
+test('S-1 one roadmap draws its one choice and its sections; no roadmap draws no banner, choice or section', () => {
+  const one = viewOf(boardOf([rm('default', ['a'])]))
+  expect(choicesRow(one)?.choices.map(c => c.label)).toEqual(['⌄ default 1'])
+  expect(keysOf(one)).toContain('line:default:a')
+  expect(keysOf(viewOf(boardOf([])))).toEqual(['title', 'no-roadmap', 'help', 'footer'])
+})
+
+/** Every section of D-8 at once: an about, one open line in each kind of apart list, delivered ids and an outside row. */
+const EVERY = boardWithOutside(
+  [
+    rm('default', ['a', 'u', 'p'], {
+      total: 9,
+      about: 'O que cobre.',
+      groups: { inProgress: [{ id: 'a', machine: null }], archived: ['u', 'z1'] },
+      outsideLines: [
+        { id: 't1', kind: 'ticked' },
+        { id: 'u', kind: 'archived-unticked' },
+        { id: 'p', kind: 'previous' },
+      ],
+    }),
+  ],
+  [{ id: 'loose', machine: null }],
+)
+
+test('S-2 the whole screen in the order of D-8, by key', () => {
+  const v = viewOf(EVERY, {}, { errors: { board: { kind: 'failed', line: 'boom' }, states: {} } })
+  expect(keysOf(v)).toEqual([
+    'title',
+    'error:board',
+    'banner',
+    'choices',
+    'about',
+    'count',
+    'line:default:a',
+    'line:default:u',
+    'line:default:p',
+    'ticked:default',
+    'archived-unticked:default',
+    'previous:default',
+    'archived:default',
+    'outside:heading',
+    'outside:note',
+    'outside:loose',
+    'help',
+    'footer',
+  ])
+})
+
+test('S-2 with no sentence, nothing apart, nothing delivered and nothing outside, those rows are not drawn', () => {
+  const v = viewOf(boardOf([rm('default', ['a'], { total: 1, groups: { ready: [{ id: 'a' }] } })]))
+  expect(keysOf(v)).toEqual(['title', 'banner', 'choices', 'count', 'line:default:a', 'help', 'footer'])
+})
+
+test('S-2 the screen as lines, in pt-BR and en, with the title, the banner and the refresh label', () => {
+  const v = viewOf(boardOf([rm('default', ['a'], { total: 2, groups: { ready: [{ id: 'a' }] }, about: 'About it.' })]))
+  expect(screen(v)).toEqual(['devkit · roadmaps › Atualizar', 'Nada espera você · nada em andamento', '⌄ default 1', 'About it.', 'Falta 1 de 2 · arquivo roadmap.md', '› a', '  pronta para começar', '› Como usar · comandos', 'Atualizado agora · próxima em 5 min'])
+  expect(screen(v, EN)).toEqual(['devkit · roadmaps › Refresh', 'Nothing waits for you · nothing in progress', '⌄ default 1', 'About it.', '1 left of 2 · file roadmap.md', '› a', '  ready to start', '› How to use · commands', 'Updated now · next in 5 min'])
+  expect(textOf(v).slice(0, 3)).toEqual(['devkit · roadmaps › Atualizar', '', 'Nada espera você · nada em andamento'])
+})
+
+test('S-2 an empty group draws no heading, count or line of it', () => {
+  const v = viewOf(boardOf([rm('default', ['a'], { groups: { ready: [{ id: 'a' }] } })]))
+  expect(screen(v).filter(l => /Travadas|Esperando|Em andamento|Prontas|Nenhuma|Arquivadas/.test(l))).toEqual([])
+})
+
+const countOf = (roadmap: Record<string, unknown>, text = PT_BR): string => {
+  const row = rowOf(viewOf(boardOf([roadmap])), 'count', CTX, text)
+  return row?.kind === 'heading' ? row.text : ''
+}
+
+test('S-3 the count line reads many, one, none and no line at all, in both languages', () => {
+  const many = rm('default', ['a'], { left: 9, total: 101 })
+  const one = rm('default', ['a'], { total: 74 })
+  const none = rm('default', [], { total: 21 })
+  const empty = rm('default', [], { total: 0 })
+  expect([countOf(many), countOf(one), countOf(none), countOf(empty)]).toEqual(['Faltam 9 de 101', 'Falta 1 de 74', 'Tudo entregue · 21 de 21', 'Nenhuma linha ainda'])
+  expect([countOf(many, EN), countOf(one, EN), countOf(none, EN), countOf(empty, EN)]).toEqual(['9 left of 101', '1 left of 74', 'All delivered · 21 of 21', 'No line yet'])
+  expect(screen(viewOf(boardOf([none])))).toContain('Nada em aberto neste roadmap.')
+  expect(screen(viewOf(boardOf([none])), EN)).toContain('Nothing open on this roadmap.')
+  for (const roadmap of [many, empty]) expect(keysOf(viewOf(boardOf([roadmap])))).not.toContain('nothing')
+})
+
+test('S-3 the archived and total counts that disagree with left change nothing, and the file name is on the right', () => {
+  const v = viewOf(boardOf([rm('coordinator', ['a'], { left: 9, total: 101, archived: 53 })]))
+  expect(rowOf(v, 'count')).toMatchObject({ text: 'Faltam 9 de 101', right: 'arquivo coordinator.md' })
+})
+
+test('S-3 a board with no left draws the update line in place of the choices and the sections, keeping the banner and the outside block', () => {
+  const v = viewOf(boardWithOutside([{ name: 'default', file: 'openspec/roadmap.md', total: 4, groups: { ready: [{ id: 'a' }] } }], [{ id: 'loose', machine: null }]))
+  expect(keysOf(v)).toEqual(['title', 'banner', 'no-board', 'outside:heading', 'outside:note', 'outside:loose', 'help', 'footer'])
+  expect(screen(v)).toContain(PT_BR.noBoard)
+})
+
+/** One open line of each kind on `default`, in file order unlike the drawn order, and the line one waits for on `alpha`. */
+const STATES_BOARD = boardOf([
+  rm('default', [
+    { id: 'gone', title: 'Gone' },
+    { id: 'wait', title: 'Waits' },
+    { id: 'ready', title: 'Ready' },
+    { id: 'stuck', title: 'Stuck' },
+    { id: 'far', title: 'Far' },
+    { id: 'here', title: 'Here' },
+    { id: 'owner', title: 'Owner' },
+    { id: 'blank', title: 'Blank' },
+    { id: 'unticked', title: 'Unticked' },
+    { id: 'previous', title: 'Previous' },
+  ], {
+    groups: {
+      inProgress: [
+        { id: 'here', machine: null },
+        { id: 'owner', machine: null },
+        { id: 'far', machine: 'linux-box', state: { change: 'far', state: 'waiting-for-owner' } },
+        { id: 'blank', machine: null },
+        { id: 'unticked', machine: null },
+        { id: 'previous', machine: null },
+      ],
+      ready: [{ id: 'ready' }],
+      waiting: [{ id: 'wait', waitsFor: 'second' }],
+      stuck: [{ id: 'stuck', reason: 'os testes falharam' }],
+      archived: ['unticked'],
+    },
+    outsideLines: [
+      { id: 'unticked', kind: 'archived-unticked' },
+      { id: 'previous', kind: 'previous' },
+    ],
+  }),
+  rm('alpha', [{ id: 'second', title: 'Prova ao vivo: segunda rodada' }]),
+])
+const STATES = { here: stateOf('here'), owner: stateOf('owner', { state: 'waiting-for-owner' }), unticked: stateOf('unticked'), previous: stateOf('previous') }
+const linesDrawn = (text = PT_BR, board: Board = STATES_BOARD, states: Record<string, StateEntry> = STATES): [string, string | undefined][] =>
+  rowsOfKind(roadmapRows(viewOf(board, states), text, { ...CTX, picked: 'default' }), 'press')
+    .filter(r => r.key.startsWith('line:'))
+    .map(r => [r.label, r.state?.text])
+
+test('S-4 each state in words, the waiting-for-you line first, then in progress, stuck, ready, waiting and the rest, in file order inside', () => {
+  expect(linesDrawn()).toEqual([
+    ['› Owner', 'espera você'],
+    ['› Far', 'em andamento · linux-box'],
+    ['› Here', 'em andamento · esta máquina'],
+    ['› Blank', 'em andamento'],
+    ['› Stuck', 'travada: os testes falharam'],
+    ['› Ready', 'pronta para começar'],
+    ['› Waits', 'esperando “Prova ao vivo: segunda rodada”'],
+    ['› Gone', 'arquivamento em andamento'],
+    ['› Unticked', 'arquivada, falta marcar a linha'],
+    ['› Previous', 'começada no roteiro anterior'],
+  ])
+})
+
+test('S-4 the same states in English', () => {
+  expect(linesDrawn(EN).map(([, state]) => state)).toEqual([
+    'waits for you',
+    'in progress · linux-box',
+    'in progress · this machine',
+    'in progress',
+    'stuck: os testes falharam',
+    'ready to start',
+    'waiting for “Prova ao vivo: segunda rodada”',
+    'being archived',
+    'archived, its line not ticked yet',
+    'begun under the previous script',
+  ])
+})
+
+test('S-4 a line with no title shows its id, a wait for a line with no title or none on a board shows the id, and an unnamed machine reads in progress', () => {
+  const board = boardOf([rm('default', ['w', 'x', 'y', 'u'], { groups: { waiting: [{ id: 'w', waitsFor: 'x' }, { id: 'y', waitsFor: 'nowhere' }], inProgress: [{ id: 'u', machine: '' }] } })])
+  expect(linesDrawn(PT_BR, board, {})).toEqual([
+    ['› u', 'em andamento'],
+    ['› w', 'esperando “x”'],
+    ['› y', 'esperando “nowhere”'],
+    ['› x', 'arquivamento em andamento'],
+  ])
+})
+
+test('S-4 a waiting-for-you line is tinted and toned as the owner\'s, a far one is not', () => {
+  const v = viewOf(STATES_BOARD, STATES)
+  const ctx = { ...CTX, picked: 'default' }
+  expect(pressRow(v, 'line:default:owner', ctx)).toMatchObject({ tint: true, state: { tone: 'owner' } })
+  expect(pressRow(v, 'line:default:far', ctx)?.tint).toBeUndefined()
+  expect([pressRow(v, 'line:default:far', ctx)?.state?.tone, pressRow(v, 'line:default:stuck', ctx)?.state?.tone, pressRow(v, 'line:default:ready', ctx)?.state?.tone]).toEqual(['running', 'stuck', 'quiet'])
+})
+
+test('S-4 the banner counts the far line as in progress and not as waiting', () => {
+  expect(screen(viewOf(STATES_BOARD, STATES))).toContain('2 changes esperam você · 5 em andamento')
+})
+
+const DETAILED = (line: Record<string, unknown>, groups: Record<string, unknown>): Board => boardOf([rm('default', [{ id: 'a', title: 'A', description: 'O que faz.', text: 'the text of it', ...line }], { groups })])
+const HERE = { inProgress: [{ id: 'a', machine: null, phases: 6 }] }
+const under = (board: Board, states: Record<string, StateEntry> = {}, text = PT_BR): string[] => {
+  const lines = textOf(viewOf(board, states), text, unfoldedCtx('line:default:a'))
+  const at = lines.indexOf('⌄ A')
+  return lines.slice(at + 2, lines.indexOf('', at))
+}
+
+test('S-5 a line of this clone unfolds to its description, its stage with the phase and count, Open, its text and its id, in both languages', () => {
+  const state = stateOf('a', { stageTitle: 'Implementação', phase: 2 })
+  expect(under(DETAILED({}, HERE), { a: state })).toEqual([
+    '  O que faz.',
+    '  Etapa: Implementação, fase 2 de 6 · 9 de 15 etapas feitas'.replace('9 de 15', `${stageCount(state.stages, state.stage)} de 15`),
+    '  › Abrir a change',
+    '  Texto completo da linha:',
+    '  the text of it',
+    '  id: a',
+  ])
+  const en = under(DETAILED({}, HERE), { a: stateOf('a', { stageTitle: 'Implementation', phase: null }) }, EN)
+  expect(en).toEqual(['  O que faz.', '  Stage: Implementation · 10 of 15 stages done', '  › Open the change', '  Full text of the line:', '  the text of it', '  id: a'])
+  expect(rowOf(viewOf(DETAILED({}, HERE), { a: state }), 'line:default:a:open', unfoldedCtx('line:default:a'))).toMatchObject({ press: { key: 'change:a', action: { kind: 'change', id: 'a' } } })
+})
+
+test('S-5 a state with no readable stage draws no stage line and still has Open', () => {
+  const state = stateOf('a', { stages: null, stage: null, stageTitle: null })
+  expect(under(DETAILED({}, HERE), { a: state })).toEqual(['  O que faz.', '  › Abrir a change', '  Texto completo da linha:', '  the text of it', '  id: a'])
+})
+
+test('S-5 a line on another machine has its stage and no Open', () => {
+  const state = { change: 'a', state: 'running', stage: 'implementation', stageTitle: 'Implementação', stages: ['open', 'implementation'] }
+  const board = DETAILED({}, { inProgress: [{ id: 'a', machine: 'linux-box', state }] })
+  expect(under(board)).toEqual(['  O que faz.', '  Etapa: Implementação · 1 de 2 etapas feitas', '  Texto completo da linha:', '  the text of it', '  id: a'])
+})
+
+test('S-5 machine and state both null, and a ready line, draw no stage and no Open', () => {
+  const plain = ['  O que faz.', '  Texto completo da linha:', '  the text of it', '  id: a']
+  expect(under(DETAILED({}, HERE))).toEqual(plain)
+  expect(under(DETAILED({}, { ready: [{ id: 'a' }] }), { a: stateOf('a') })).toEqual(plain)
+})
+
+test('S-5 with no description, no title or an empty text those lines are not drawn', () => {
+  const ready = { ready: [{ id: 'a' }] }
+  expect(under(DETAILED({ description: null }, ready))).toEqual(['  Texto completo da linha:', '  the text of it', '  id: a'])
+  expect(under(DETAILED({ text: '' }, ready))).toEqual(['  O que faz.', '  id: a'])
+  expect(pressRow(viewOf(DETAILED({ title: null }, ready)), 'line:default:a')?.label).toBe('› a')
+})
+
+test('S-5 a folded line draws none of its detail', () => {
+  expect(screen(viewOf(DETAILED({}, HERE))).filter(l => l.includes('O que faz') || l.includes('id: a'))).toEqual([])
+})
+
+/** The labels that start with a press mark in the text form, in order. */
+const markedIn = (lines: readonly string[]): string[] => lines.flatMap(l => l.trim().split(' · ').flatMap(part => /(?:^| )([›⌄] .*)$/.exec(part)?.[1] ?? []))
+/** Every button's label of the rows, in drawn order. */
+const buttonsIn = (rows: readonly Row[]): string[] =>
+  flat(rows).flatMap(r =>
+    r.kind === 'press' ? [r.label] : r.kind === 'choices' ? r.choices.map(c => c.label) : r.kind === 'title' && r.button !== undefined ? [r.button.label] : r.kind === 'heading' && r.press !== undefined ? [r.text] : [],
+  )
+const textsIn = (rows: readonly Row[]): string[] => flat(rows).flatMap(r => (r.kind === 'text' || r.kind === 'caption' || r.kind === 'foot' ? [r.text] : r.kind === 'line' ? [r.text, r.sub ?? ''] : r.kind === 'heading' && r.press === undefined ? [r.text, r.right ?? ''] : []))
+
+test('S-6 every button\'s label starts with a mark, no text does, and the text form prints the same marked labels in order', () => {
+  const v = viewOf(EVERY, { a: stateOf('a') })
+  for (const ctx of [CTX, unfoldedCtx('line:default:a', 'ticked:default', 'archived:default', 'outside:loose')]) {
+    const rows = roadmapRows(v, PT_BR, ctx)
+    const buttons = buttonsIn(rows)
+    expect(buttons.length).toBeGreaterThan(5)
+    expect(buttons.filter(l => !/^[›⌄] /.test(l))).toEqual([])
+    expect(textsIn(rows).filter(l => /^[›⌄]/.test(l))).toEqual([])
+    expect(markedIn(rowsText(rows))).toEqual(buttons)
+  }
+})
+
+test('S-6 the row kinds print their press marks, state and indent in the text form', () => {
+  const press = (key: string) => ({ key, action: { kind: 'unfold' as const, key } })
+  const rows: Row[] = [
+    { kind: 'title', key: 'title', text: 'T', button: { label: '› Atualizar', press: press('r') } },
+    { kind: 'choices', key: 'choices', choices: [{ label: '⌄ a 1', press: press('a'), selected: true }, { label: '› b 0', press: press('b'), selected: false }] },
+    { kind: 'press', key: 'p', label: '⌄ Line', press: press('p'), state: { text: 'ready', tone: 'quiet' } },
+    { kind: 'text', key: 't', text: 'detail', under: true },
+    { kind: 'press', key: 'o', label: '› Open', press: press('o'), under: true },
+    { kind: 'caption', key: 'c', text: 'id: x', under: true },
+    { kind: 'press', key: 'help', label: '› Help', press: press('help'), right: 'commands' },
+  ]
+  expect(rowsText(rows)).toEqual(['T › Atualizar', '⌄ a 1 · › b 0', '⌄ Line', '  ready', '  detail', '  › Open', '  id: x', '› Help · commands'])
+})
+
+test('S-6 an unfolded row\'s label and the selected choice\'s carry ⌄, the others ›', () => {
+  const v = viewOf(EVERY, { a: stateOf('a') })
+  const ctx = unfoldedCtx('line:default:a')
+  expect(pressRow(v, 'line:default:a', ctx)?.label).toBe('⌄ a')
+  expect(pressRow(v, 'line:default:u', ctx)?.label).toBe('› u')
+  expect(buttonsIn(roadmapRows(v, PT_BR, ctx)).filter(l => l.startsWith('⌄'))).toEqual(['⌄ default 3', '⌄ a'])
+})
+
+const APART = (ticked: string[], unticked: string[], previous: string[]): Board =>
+  boardOf([
+    rm('default', [...unticked, ...previous], {
+      groups: { archived: unticked },
+      outsideLines: [...ticked.map(id => ({ id, kind: 'ticked' })), ...unticked.map(id => ({ id, kind: 'archived-unticked' })), ...previous.map(id => ({ id, kind: 'previous' }))],
+    }),
+  ])
+const apartLabels = (board: Board, text = PT_BR): string[] =>
+  rowsOfKind(roadmapRows(viewOf(board), text, CTX), 'press')
+    .filter(r => /^(ticked|archived-unticked|previous):/.test(r.key))
+    .map(r => r.label)
+
+test('S-7 each kind has one folded row with its number, in the singular and the plural, in both languages', () => {
+  const one = APART(['t'], ['u'], ['p'])
+  const two = APART(['t', 't2'], ['u', 'u2'], ['p', 'p2'])
+  expect(apartLabels(one)).toEqual(['› 1 entregue sem registro próprio', '› 1 arquivada, falta marcar a linha', '› 1 começada no roteiro anterior'])
+  expect(apartLabels(two)).toEqual(['› 2 entregues sem registro próprio', '› 2 arquivadas, falta marcar a linha', '› 2 começadas no roteiro anterior'])
+  expect(apartLabels(one, EN)).toEqual(['› 1 delivered with no record of its own', '› 1 archived, its line not ticked yet', '› 1 begun under the previous script'])
+  expect(apartLabels(two, EN)).toEqual(['› 2 delivered with no record of their own', '› 2 archived, their lines not ticked yet', '› 2 begun under the previous script'])
+})
+
+test('S-7 a kind unfolds to its explanation and its ids, and the other kinds stay folded', () => {
+  const v = viewOf(APART(['t', 't2'], ['u'], ['p']))
+  const lines = textOf(v, PT_BR, unfoldedCtx('ticked:default'))
+  const at = lines.indexOf('⌄ 2 entregues sem registro próprio')
+  expect(lines.slice(at + 1, at + 5)).toEqual([
+    '  Contam como entregues: estão marcadas no roadmap, mas nenhuma change arquivada tem esse nome (por exemplo, foram feitas dentro de outra).',
+    '  t',
+    '  t2',
+    '› 1 arquivada, falta marcar a linha',
+  ])
+  const unticked = textOf(v, PT_BR, unfoldedCtx('archived-unticked:default', 'previous:default'))
+  expect(unticked).toContain('  A change já foi arquivada, mas a linha segue em aberto no arquivo do roadmap; por isso ainda conta em “Faltam”.')
+  expect(unticked).toContain('  Foi começada com o processo antigo do devkit e termina por ele.')
+  const en = textOf(v, EN, unfoldedCtx('ticked:default', 'archived-unticked:default', 'previous:default'))
+  expect(en).toContain('  They count as delivered: ticked on the roadmap, but no archived change has that name (done inside another one, for example).')
+  expect(en).toContain('  The change is archived, but its line is still open in the roadmap file, so it still counts as left.')
+  expect(en).toContain("  It began with devkit's older process and ends by it.")
+})
+
+test('S-7 with none of the three kinds none of the rows is drawn', () => {
+  expect(apartLabels(APART([], [], []))).toEqual([])
+})
+
+const ids20 = (n: number): string[] => Array.from({ length: n }, (_, i) => `c${i + 1}`)
+const DELIVERED = (archived: string[], ticked: string[]): Board =>
+  boardOf([rm('default', [], { total: archived.length + ticked.length, groups: { archived }, outsideLines: ticked.map(id => ({ id, kind: 'ticked' })) })])
+const deliveredOf = (board: Board, text = PT_BR): string[] => {
+  const lines = textOf(viewOf(board), text, unfoldedCtx('archived:default'))
+  const at = lines.findIndex(l => l.startsWith('⌄ Ver') || l.startsWith('⌄ See'))
+  return at < 0 ? [] : lines.slice(at, lines.indexOf('', at))
+}
+
+test('S-8 nothing delivered draws no row', () => expect(deliveredOf(DELIVERED([], []))).toEqual([]))
+
+test('S-8 one delivered reads in the singular, in both languages', () => {
+  expect(deliveredOf(DELIVERED(['c1'], []))).toEqual(['⌄ Ver a 1 já entregue', '  1 com change arquivada:', '  c1'])
+  expect(deliveredOf(DELIVERED(['c1'], []), EN)).toEqual(['⌄ See the 1 delivered', '  1 with an archived change:', '  c1'])
+})
+
+test('S-8 20 archived are all listed, 21 list 20 and how many more', () => {
+  expect(deliveredOf(DELIVERED(ids20(20), []))).toEqual(['⌄ Ver as 20 já entregues', '  20 com change arquivada:', ...ids20(20).map(i => `  ${i}`)])
+  expect(deliveredOf(DELIVERED(ids20(21), [])).slice(-2)).toEqual(['  c20', '  … e 1 mais'])
+})
+
+test('S-8 the ticked and the archived count together, and the ticked are said to be on their own row', () => {
+  const many = deliveredOf(DELIVERED(ids20(54), ids20(38).map(i => `t-${i}`)))
+  expect([many[0], many.at(-2), many.at(-1)]).toEqual(['⌄ Ver as 92 já entregues', '  … e 34 mais', '  As outras 38 estão na linha “sem registro próprio”.'])
+  expect(deliveredOf(DELIVERED(['c1'], ['t'])).at(-1)).toBe('  A outra está na linha “sem registro próprio”.')
+  expect(deliveredOf(DELIVERED(['c1'], ['t', 't2']), EN).at(-1)).toBe('  The other 2 are on the row “no record of their own”.')
+  expect(deliveredOf(DELIVERED(['c1'], ['t']), EN).at(-1)).toBe('  The other one is on the row “no record of their own”.')
+})
+
+test('S-8 with every delivered line ticked and none archived, no archived header is drawn, only the row that holds them, in both languages', () => {
+  expect(deliveredOf(DELIVERED([], ['t', 't2']))).toEqual(['⌄ Ver as 2 já entregues', '  As outras 2 estão na linha “sem registro próprio”.'])
+  expect(deliveredOf(DELIVERED([], ['t', 't2']), EN)).toEqual(['⌄ See the 2 delivered', '  The other 2 are on the row “no record of their own”.'])
+})
+
+test('S-8 an archived, unticked id is not counted as delivered', () => {
+  const board = boardOf([rm('default', ['u'], { total: 2, groups: { archived: ['u', 'c1'] }, outsideLines: [{ id: 'u', kind: 'archived-unticked' }] })])
+  expect(pressRow(viewOf(board), 'archived:default')?.label).toBe('› Ver a 1 já entregue')
+})
+
+/** 2026-12-28, the pane's clock of the outside tests. */
+const DAY_CTX: RoadmapCtx = { ...CTX, now: Date.UTC(2026, 11, 28, 12) }
+const OUTSIDE_ROWS = [
+  { id: 'loose', machine: null, state: null },
+  { id: 'read', machine: null, state: null },
+  { id: 'over', machine: null, state: null },
+  { id: 'far', machine: 'linux-box', lastCommit: '2026-11-24', state: { change: 'far', state: 'waiting-for-owner' } },
+  { id: 'noday', machine: 'linux-box', lastCommit: null },
+  { id: 'nomachine', machine: null, lastCommit: '2026-11-24' },
+  { id: 'old', machine: 'mac-box', lastCommit: '2025-03-02' },
+]
+const OUTSIDE_STATES = { read: stateOf('read'), over: stateOf('over', { state: 'archived' }) }
+const outsideOfView = (roadmaps: unknown[] = [rm('default')], states: Record<string, StateEntry> = OUTSIDE_STATES): PanelsView =>
+  viewOf(boardWithOutside(roadmaps, OUTSIDE_ROWS), states)
+const outsideBlock = (v: PanelsView, text = PT_BR, ctx: RoadmapCtx = DAY_CTX): string[] => {
+  const lines = textOf(v, text, ctx)
+  const at = lines.findIndex(l => l.startsWith('Fora dos roadmaps') || l.startsWith('Outside the roadmaps'))
+  return lines.slice(at, lines.indexOf('', at))
+}
+
+test('S-9 the outside block: its count, its note, and each row\'s words, in both languages', () => {
+  expect(outsideBlock(outsideOfView())).toEqual([
+    'Fora dos roadmaps · 7',
+    'Changes começadas que nenhum roadmap lista: o branch existe e ainda não foi mesclado.',
+    'loose',
+    '  em andamento',
+    '› read',
+    '  em andamento · esta máquina',
+    '› over',
+    '  arquivada',
+    'far',
+    '  branch sem mescla · linux-box · parado desde 24/11',
+    'noday',
+    '  branch sem mescla · linux-box',
+    'nomachine',
+    '  branch sem mescla · parado desde 24/11',
+    'old',
+    '  branch sem mescla · mac-box · parado desde 02/03/2025',
+  ])
+  expect(outsideBlock(outsideOfView(), EN)).toEqual([
+    'Outside the roadmaps · 7',
+    'Changes begun that no roadmap lists: the branch exists and is not merged yet.',
+    'loose',
+    '  in progress',
+    '› read',
+    '  in progress · this machine',
+    '› over',
+    '  archived',
+    'far',
+    '  branch not merged · linux-box · no commit since Nov 24',
+    'noday',
+    '  branch not merged · linux-box',
+    'nomachine',
+    '  branch not merged · no commit since Nov 24',
+    'old',
+    '  branch not merged · mac-box · no commit since Mar 2, 2025',
+  ])
+})
+
+test('S-9 a row of this clone that waits for the owner reads so, a far one has no press and counts in no figure', () => {
+  const v = outsideOfView([rm('default')], { read: stateOf('read', { state: 'waiting-for-owner' }) })
+  // Invariant: a row of this clone that waits for the owner reads so in both languages, tinted.
+  expect(pressRow(v, 'outside:read', DAY_CTX)).toMatchObject({ state: { text: 'espera você', tone: 'owner' }, tint: true })
+  expect(pressRow(v, 'outside:read', DAY_CTX, EN)).toMatchObject({ state: { text: 'waits for you', tone: 'owner' }, tint: true })
+  expect(rowOf(v, 'outside:far', DAY_CTX)?.kind).toBe('line')
+  expect(screen(v, PT_BR, DAY_CTX)).toContain('Nada espera você · nada em andamento')
+})
+
+test('S-9 a press on a row of this clone unfolds its stage, id and, with a state, Open', () => {
+  const v = outsideOfView([rm('default')], { read: stateOf('read', { stageTitle: 'Implementação' }) })
+  const ctx = { ...DAY_CTX, unfolded: { 'outside:read': true, 'outside:loose': true } }
+  expect(outsideBlock(v, PT_BR, ctx).slice(2, 8)).toEqual([
+    'loose',
+    '  em andamento',
+    '⌄ read',
+    '  em andamento · esta máquina',
+    '  Etapa: Implementação · 10 de 15 etapas feitas',
+    '  id: read',
+  ])
+  expect(rowOf(v, 'outside:read:open', ctx)).toMatchObject({ label: '› Abrir a change', press: { key: 'change:read', action: { kind: 'change', id: 'read' } } })
+  expect(rowOf(v, 'outside:loose:open', ctx)).toBeUndefined()
+})
+
+/** The outside block's rows of one change `loose` of the board, with no machine and no day. */
+const LOOSE = (row: Record<string, unknown> = {}): unknown => ({ id: 'loose', machine: null, state: null, lastCommit: null, ...row })
+const looseView = (row: unknown, states: Record<string, StateEntry> = {}, extra: Partial<PanelsView> = {}): PanelsView =>
+  viewOf(boardWithOutside([rm('default')], [row]), states, extra)
+const LOOSE_OPEN: RoadmapCtx = { ...DAY_CTX, unfolded: { 'outside:loose': true } }
+const LOOSE_ERROR: Partial<PanelsView> = { errors: { states: { loose: { kind: 'failed', line: 'boom' } } } }
+
+for (const [text, words, error] of [
+  [PT_BR, 'em andamento', 'Não foi possível ler o estado de loose: boom'],
+  [EN, 'in progress', 'Could not read the state of loose: boom'],
+] as const) {
+  test(`S-9 a row with no machine, no day and no state is a plain line that unfolds to nothing, its state error above it, reading ${words}`, () => {
+    const v = looseView(LOOSE(), {}, LOOSE_ERROR)
+    expect(rowOf(v, 'outside:loose', LOOSE_OPEN, text)).toEqual({ kind: 'line', key: 'outside:loose', text: 'loose', sub: words, tone: 'running' })
+    expect(outsideBlock(v, text, LOOSE_OPEN).slice(2)).toEqual([error, 'loose', `  ${words}`])
+  })
+
+  test(`S-9 a row with a state whose own read failed is a press reading ${words}, with the error above and no Open`, () => {
+    const v = looseView(LOOSE({ state: { change: 'loose', state: 'running' } }), {}, LOOSE_ERROR)
+    expect(rowOf(v, 'outside:loose', LOOSE_OPEN, text)).toMatchObject({ kind: 'press', label: '⌄ loose', state: { text: words, tone: 'running' } })
+    expect(outsideBlock(v, text, LOOSE_OPEN).slice(2)).toEqual([error, '⌄ loose', `  ${words}`, '  id: loose'])
+    expect(rowOf(v, 'outside:loose:open', LOOSE_OPEN, text)).toBeUndefined()
+  })
+}
+
+test('S-9 the same row with the pane\'s own read is a press with Open', () => {
+  const v = looseView(LOOSE(), { loose: stateOf('loose') })
+  expect(rowOf(v, 'outside:loose', LOOSE_OPEN)).toMatchObject({ kind: 'press', label: '⌄ loose' })
+  expect(rowOf(v, 'outside:loose:open', LOOSE_OPEN)).toMatchObject({ press: { key: 'change:loose', action: { kind: 'change', id: 'loose' } } })
+})
+
+test('S-9 a blocked row of this clone reads as one that waits for the owner, tinted', () => {
+  const v = looseView(LOOSE(), { loose: stateOf('loose', { state: 'blocked' }) })
+  expect(rowOf(v, 'outside:loose', DAY_CTX)).toMatchObject({ kind: 'press', state: { text: 'espera você', tone: 'owner' }, tint: true })
+})
+
+test('S-9 the block is the same under each selected roadmap, and not drawn with no outside row', () => {
+  const v = outsideOfView([rm('default', ['a']), rm('alpha', ['b', 'c'])])
+  expect(outsideBlock(v, PT_BR, { ...DAY_CTX, picked: 'default' })).toEqual(outsideBlock(v, PT_BR, { ...DAY_CTX, picked: 'alpha' }))
+  expect(keysOf(viewOf(boardOf([rm('default')]))).filter(k => k.startsWith('outside'))).toEqual([])
+})
+
+test('S-9 the real board of the remote run draws aaa as in progress on avel and zzz as an unmerged branch of it', () => {
+  const v = viewOf(valueOf(parseBoard(REMOTE_BOARD_STDOUT)))
+  const lines = screen(v, PT_BR, DAY_CTX)
+  expect(lines[lines.findIndex(l => l.endsWith(' aaa')) + 1]).toBe('  em andamento · avel')
+  expect(lines[lines.indexOf('zzz') + 1]).toBe('  branch sem mescla · avel · parado desde 07/12')
+})
+
+test('S-10 a board with open rounds draws no round\'s label, title or count', () => {
+  const rounds = [{ label: '30', title: 'Round 30: loop fixes', delivered: 0, total: 3 }]
+  const v = viewOf(boardOf([rm('default', ['a'], { rounds, places: 4 })]))
+  for (const text of [PT_BR, EN]) expect(screen(v, text).filter(l => /Round|Rodada|loop fixes|30|até|up to/.test(l))).toEqual([])
+})
+
+test('S-11 the sentence of the selected roadmap is drawn once under the choices, and none draws no line', () => {
+  const v = viewOf(boardOf([rm('panels', ['a'], { about: 'O painel lateral.' }), rm('suite', [])]))
+  const lines = screen(v)
+  expect(lines.filter(l => l === 'O painel lateral.')).toHaveLength(1)
+  expect(lines.indexOf('O painel lateral.')).toBe(lines.indexOf('⌄ panels 1 · › suite 0') + 1)
+  const without = screen(viewOf(boardOf([rm('panels', ['a'])])))
+  expect(without[without.indexOf('⌄ panels 1') + 1]).toBe('Falta 1 de 3 · arquivo panels.md')
 })
 
 // ---------------------------------------------------------------- D-11: the band
@@ -924,8 +840,8 @@ const docLineOf = (rows: readonly Row[], text: string): Extract<Row, { kind: 'li
 const linkFields = (rows: readonly Row[]): unknown[] => flat(rows).filter(r => 'link' in r)
 
 test('D-8 #1 the title bar reads devkit · tech lead with the Refresh button, in both languages', () => {
-  expect(changeText(changeView())[0]).toBe('devkit · tech lead ↻ Atualizar')
-  expect(changeText(changeViewEn(), EN)[0]).toBe('devkit · tech lead ↻ Refresh')
+  expect(changeText(changeView())[0]).toBe('devkit · tech lead › Atualizar')
+  expect(changeText(changeViewEn(), EN)[0]).toBe('devkit · tech lead › Refresh')
   const [title] = changeRows(changeView(), PT_BR, CTX)
   expect(title?.kind === 'title' ? title.button?.press.action : undefined).toEqual({ kind: 'refresh' })
 })
@@ -1203,7 +1119,7 @@ test('D-8 #8 a change with no stage list reads its state\'s reason as the headli
 test('D-8 a shown change whose state read has not landed yet draws its header, the links and the footer, and no line of a failed read', () => {
   const v: PanelsView = { ...changeView({ state: undefined, phases: undefined, summary: undefined }), errors: { states: {} } }
   expect(changeText(v)).toEqual([
-    'devkit · tech lead ↻ Atualizar',
+    'devkit · tech lead › Atualizar',
     'Esta conversa conduz',
     'compozy-driver-gaps',
     'motor Claude · entrega trunk com merge automático',
@@ -1273,12 +1189,7 @@ test('D-8 #16 #17 the help link opens the help panel, and the footer closes the 
 })
 
 test('D-8 no change read: the title, the no-change line and the footer', () => {
-  expect(changeText(viewOf(FIXTURE))).toEqual(['devkit · tech lead ↻ Atualizar', 'Nenhuma change lida.', '', 'Atualizado agora · próxima em 5 min'])
-})
-
-test('D-7 #19 the roadmap panel\'s help link opens the help panel', () => {
-  const help = roadmapRows(FIXTURE_VIEW, PT_BR, CTX).find(r => r.kind === 'heading' && r.text === '› Como usar')
-  expect(help?.kind === 'heading' ? help.press?.action : undefined).toEqual({ kind: 'help' })
+  expect(changeText(viewOf(FIXTURE))).toEqual(['devkit · tech lead › Atualizar', 'Nenhuma change lida.', '', 'Atualizado agora · próxima em 5 min'])
 })
 
 test('D-11 #1 with the session\'s change shown the band reads the change panel\'s reads', () => {
@@ -1777,83 +1688,6 @@ test('change-state-time D-7 sinceLabel gives whole days from 24 hours: 1 d at 24
   expect(sinceLabel(ago(48 * HOUR), T0, EN)).toBe('2 d')
 })
 
-/** The roadmap panel's line of `id` under In progress, from a board of that one line and the state given. */
-const progressLine = (id: string, state: StateEntry | undefined, text = PT_BR, line: Record<string, unknown> = {}): Extract<Row, { kind: 'line' }> | undefined => {
-  const v = viewOf(ONE({ inProgress: [{ id, phases: 6, ...line }] }), state === undefined ? {} : { [id]: state })
-  return rowsOfKind(roadmapRows(v, text, CTX_T0), 'line').find(l => l.text === id)
-}
-/** The text lines of the roadmap panel of that one line. */
-const progressText = (id: string, state: StateEntry | undefined, text = PT_BR): string[] => {
-  const v = viewOf(ONE({ inProgress: [{ id, phases: 6 }] }), state === undefined ? {} : { [id]: state })
-  return textOf(v, text, CTX_T0)
-}
-
-test('change-state-time D-9 a card of Claude at 30 seconds reads the stage, who acts and agora, as the mock draws coordination-panels', () => {
-  const state = stateOf('coordination-panels', { since: ago(30 * SEC) })
-  expect(progressLine('coordination-panels', state)?.time).toEqual({ text: 'agora', who: 'claude' })
-  expect(progressText('coordination-panels', state)).toContain('  implementação, fase 2 de 6 · Claude age · agora')
-})
-
-test('change-state-time D-9 a card of Claude at 12 minutes reads 12 min, as the mock draws compozy-driver-gaps', () => {
-  const state = stateOf('compozy-driver-gaps', { since: ago(12 * MINUTE) })
-  expect(progressLine('compozy-driver-gaps', state)?.time).toEqual({ text: '12 min', who: 'claude' })
-  expect(progressText('compozy-driver-gaps', state)).toContain('  implementação, fase 2 de 6 · Claude age · 12 min')
-})
-
-test('change-state-time D-9 a card waiting for the owner at 5 hours reads você age and 5 h, with who owner, as the mock draws helper-conductor', () => {
-  const state = stateOf('helper-conductor', { state: 'waiting-for-owner', reason: { code: 'waiting-approval', text: 'prontidão, aprovação do plano' }, since: ago(5 * HOUR) })
-  expect(progressLine('helper-conductor', state)?.time).toEqual({ text: '5 h', who: 'owner' })
-  expect(progressText('helper-conductor', state)).toContain('  implementação, fase 2 de 6 · você age · 5 h')
-})
-
-test('change-state-time D-9 the same three cards in English read now, 12 min and 5 h', () => {
-  const claude = stateOf('coordination-panels', { stageTitle: 'Implementation', since: ago(30 * SEC) })
-  const gaps = stateOf('compozy-driver-gaps', { stageTitle: 'Implementation', since: ago(12 * MINUTE) })
-  const owner = stateOf('helper-conductor', { stageTitle: 'Implementation', state: 'waiting-for-owner', since: ago(5 * HOUR) })
-  expect(progressText('coordination-panels', claude, EN)).toContain('  implementation, phase 2 of 6 · Claude acts · now')
-  expect(progressText('compozy-driver-gaps', gaps, EN)).toContain('  implementation, phase 2 of 6 · Claude acts · 12 min')
-  expect(progressText('helper-conductor', owner, EN)).toContain('  implementation, phase 2 of 6 · you act · 5 h')
-})
-
-test('change-state-time D-9 a card whose state has a null since has no time key and the sub it had before', () => {
-  const line = progressLine('a', stateOf('a', { since: null }))
-  expect(line).toBeDefined()
-  expect(line !== undefined && 'time' in line).toBe(false)
-  expect(line?.sub).toBe('implementação, fase 2 de 6 · Claude age')
-})
-
-test('change-state-time D-9 a card whose state has a since Date.parse cannot read has no time key and the sub it had before', () => {
-  const line = progressLine('a', stateOf('a', { since: 'yesterday' }))
-  expect(line).toBeDefined()
-  expect(line !== undefined && 'time' in line).toBe(false)
-  expect(line?.sub).toBe('implementação, fase 2 de 6 · Claude age')
-})
-
-test('change-state-time D-9 a card on another machine with no state on its row carries no time, whatever the pane\'s states map says', () => {
-  const line = progressLine('s', stateOf('s', { since: ago(12 * MINUTE) }), PT_BR, { machine: 'avell' })
-  expect(line).toBeDefined()
-  expect(line !== undefined && 'time' in line).toBe(false)
-  expect(line?.sub).toBe('aberta em avell')
-})
-
-test('change-state-time D-9 a card whose state was never read carries no time', () => {
-  const line = progressLine('a', undefined)
-  expect(line).toBeDefined()
-  expect(line !== undefined && 'time' in line).toBe(false)
-  expect(line?.sub).toBeUndefined()
-})
-
-test('change-state-time D-9 the board\'s Now box carries no time, with the since of every state set', () => {
-  const v = viewOf(ONE({ inProgress: [{ id: 'a', phases: 6 }, { id: 'b', phases: 6 }] }), {
-    a: stateOf('a', { since: ago(12 * MINUTE) }),
-    b: stateOf('b', { state: 'waiting-for-owner', since: ago(5 * HOUR) }),
-  })
-  const box = rowsOfKind(roadmapRows(v, PT_BR, CTX_T0), 'box')[0]
-  expect(box).toBeDefined()
-  expect(box === undefined ? [] : flat(box.rows).filter(r => 'time' in r)).toEqual([])
-  expect(textOf(v, PT_BR, CTX_T0)).toContain('Agora · você age')
-})
-
 /** The change panel's Now box heading of the mock's compozy-driver-gaps with its state's fields changed. */
 const nowHeading = (fields: Partial<StateEntry>, text = PT_BR, lang: Lang = 'pt-BR'): Extract<Row, { kind: 'heading' }> | undefined => {
   const v = changeView({ state: { at: AT, value: { ...GAPS, ...fields } } }, {}, lang)
@@ -1908,14 +1742,4 @@ test('change-state-time D-9 the stage detail rows give what they give with a nul
   const without = stageRows(changeView({ state: { at: AT, value: { ...GAPS, since: null } } }), PT_BR, CTX_T0)
   expect(withSince).toEqual(without)
   expect(flat(withSince).filter(r => 'time' in r)).toEqual([])
-})
-
-// ---------------------------------------------------------------- outside lines: the pane draws nothing from a roadmap's `outsideLines`
-
-// Invariant: the pane draws nothing from `outsideLines`. Layer: roadmap-panel.ts#roadmapRows. Suite: the panel's tests, `plugin test plugins/panel`.
-test('outside lines P-2 the roadmap panel draws the same rows for the fixture with and without outsideLines, in pt-BR and en', () => {
-  const raw: { roadmaps: Record<string, unknown>[] } = JSON.parse(BOARD_STDOUT)
-  const without = { ...raw, roadmaps: raw.roadmaps.map(({ outsideLines, ...r }) => r) }
-  const bare = viewOf(valueOf(parseBoard(JSON.stringify(without))), { 'coordination-panels': PANELS })
-  for (const text of [PT_BR, EN]) expect(roadmapRows(FIXTURE_VIEW, text, CTX)).toEqual(roadmapRows(bare, text, CTX))
 })

@@ -1,15 +1,15 @@
 // devkit-panel: the read-only panels of the devkit flow (coordination-panels, ADR 0042). The main pane shows the
-// roadmap panel (D-7) or the change panel of one change (D-8): on open the session's branch picks it (D-6), a press on a line of this
-// clone under In progress shows that change's panel and "› Roadmap" the roadmap panel again. The band (D-11) sits above the prompt
+// roadmap panel (panel-readable-roadmap D-8) or the change panel of one change (D-8): on open the session's branch picks it (D-6), the
+// Open press, drawn only on the unfolded line of a change in progress on this clone with a state and on the unfolded outside row of a
+// change of this clone whose state the pane holds, shows that change's panel and "› Roadmap" the roadmap panel again. The
+// roadmap panel shows one roadmap: the one a press on a choice picked, held until the pane opens again or a read board drops it. The band (D-11) sits above the prompt
 // box; the second pane, opened only on a press, shows the stage detail (D-9), one document of the change shown read at its press
 // (D-20), or the help panel (D-10); a back link clears its subject itself, and a close the person raises clears it too. No link is
-// drawn. The reads of D-4: on open the session's branch and this machine's name (`hostname`, cut at its first dot), the name kept in
-// the module's memory only and drawn only on the main pane, never in a text form (`/devkit-panel status` and the tool print `esta
-// máquina`); then, every read, the state of the session's change and of the change
+// drawn. The reads of D-4: on open the session's branch; then, every read, the state of the session's change and of the change
 // shown with the board, whose in-progress rows carry every other change's state (D-22), and, once a state names its root, the shown change's `tasks.md` and `proposal.md`, or the `tasks.md` alone of the session's change
 // behind another panel; on open, on Refresh, at a main-loop turn's end and every 5 minutes, each only while the pane is open, one
 // read at a time, under one cap of 4 processes, and paused 15 minutes after a rate-limit line (D-12). `/devkit-panel status
-// [roadmap|change|stage|help]` and the tool print a screen from the last read. Nothing here submits or fills a prompt, calls a tool,
+// [roadmap [<name>]|change|stage|help]` and the tool print a screen from the last read. Nothing here submits or fills a prompt, calls a tool,
 // reads a transcript, opens a session or writes a file; nothing is kept outside `$.state`.
 
 import { atom, read, update } from 'claude-code'
@@ -24,7 +24,7 @@ import { langOf } from './i18n'
 import type { Lang } from './i18n'
 import type { Board } from './model'
 import { isDevkitProject, locateChecker, readProject } from './project'
-import { READS_AT_ONCE, readBoard, readChange, readDocument, readMachine, readSessionChange, slotsOf } from './reads'
+import { READS_AT_ONCE, readBoard, readChange, readDocument, readSessionChange, slotsOf } from './reads'
 import type { ChangeReads, ReadAnswer } from './reads'
 import { roadmapRows } from './roadmap-panel'
 import type { RoadmapCtx } from './roadmap-panel'
@@ -50,22 +50,18 @@ const EMPTY: PanelView = { kind: 'report', errors: { states: {} } }
 const ROADMAP: PanelsShown = { kind: 'roadmap' }
 
 // Change the tag when the view's fields change: it declines what an earlier version stored (the old pane's `view-4` included).
-const view = atom({ plugin: 'devkit-panel', key: 'view' } as const, EMPTY, { shape: 'panels-1' })
+const view = atom({ plugin: 'devkit-panel', key: 'view' } as const, EMPTY, { shape: 'panels-2' })
 const isReading = atom({ plugin: 'devkit-panel', key: 'isReading' } as const, false)
 /** The change of the session's branch, read when the pane opens (D-6); null on no change's branch. */
 const sessionChange = atom({ plugin: 'devkit-panel', key: 'sessionChange' } as const, null)
 /** The panel the main pane shows (D-5, D-6). */
 const shown = atom({ plugin: 'devkit-panel', key: 'shown' } as const, ROADMAP)
-/** The lists a press unfolded (`archived:<roadmap>`, `agents`, D-5). */
+/** The rows a press unfolded (`line:<roadmap>:<id>`, `archived:<roadmap>`, `agents`, D-5). */
 const unfolded = atom({ plugin: 'devkit-panel', key: 'unfolded' } as const, {})
+/** The roadmap a press on a choice picked (panel-readable-roadmap D-7); null until one, and again when the pane opens or a read board no longer lists it. */
+const picked = atom({ plugin: 'devkit-panel', key: 'picked' } as const, null)
 /** The second pane's subject (D-5, D-6): set by the press that opens it, cleared by its close. */
 const detail = atom({ plugin: 'devkit-panel', key: 'detail' } as const, null, { shape: 'panels-1' })
-
-/**
- * This machine's name, read once when the pane opens (`hostname`, outside the slots) and kept here, in the module's memory only: never an
- * atom of `$.state`, never written. Only the main pane draws it; the text forms print `esta máquina`. Reset by a reload.
- */
-let thisMachine: string | undefined
 
 /** The read under way, if any: a trigger during it gets its promise (D-12). Reset by a reload. */
 let inFlight: Promise<void> | undefined
@@ -139,7 +135,6 @@ const readOnce = async ($: EngineInterface, lang: Lang, isOpening: boolean): Pro
   try {
     if (isOpening) {
       const found = await readSessionChange($, root)
-      thisMachine = await readMachine($, root)
       await update($, sessionChange, () => found)
       await update($, shown, (): PanelsShown => (found === null ? ROADMAP : { kind: 'change', id: found }))
     }
@@ -204,6 +199,11 @@ const readOnce = async ($: EngineInterface, lang: Lang, isOpening: boolean): Pro
         ...(isLimited ? { pausedUntil: at + PAUSE_MS } : {}),
       }
     })
+    // a board that was read without the picked roadmap drops the pick, so the roadmap's return does not bring it back (D-7)
+    if (board.value !== undefined) {
+      const names = board.value.roadmaps.map(r => r.name)
+      await update($, picked, choice => (choice !== null && names.includes(choice) ? choice : null))
+    }
   } finally {
     await update($, isReading, () => false)
   }
@@ -229,6 +229,7 @@ const readIfUp = async ($: EngineInterface, lang: Lang): Promise<void> => {
 /** Opens the pane when it is closed, and reads (the band's button and `/devkit-panel`, D-12); an open pane is left as it is. */
 const openPane = async ($: EngineInterface, text: PanelText, lang: Lang): Promise<'opened' | 'waiting' | 'open'> => {
   if (await isPaneUp($)) return 'open'
+  await update($, picked, () => null)
   const opened = await $.ui.open({ id: PANE, title: text.title })
   void readNow($, lang, true)
   return opened.isPlaced ? 'opened' : 'waiting'
@@ -250,7 +251,7 @@ async function openDetail($: EngineInterface, subject: PanelsDetail, title: stri
   await $.ui.open({ id: DETAIL, title, focus: true, closeOnEscape: true })
 }
 
-/** A press on a line under In progress (D-6): that change's panel, then a read of it, after the read under way if one is. */
+/** An Open press (D-6): that change's panel, then a read of it, after the read under way if one is. */
 async function showChange($: EngineInterface, id: string, lang: Lang): Promise<void> {
   await update($, shown, (): PanelsShown => ({ kind: 'change', id }))
   await inFlight?.catch(() => undefined)
@@ -264,6 +265,7 @@ function pressed($: EngineInterface, press: Press, lang: Lang, text: PanelText):
   else if (action.kind === 'unfold') void update($, unfolded, (prev): Record<string, boolean> => ({ ...prev, [action.key]: prev[action.key] !== true }))
   else if (action.kind === 'help') void openDetail($, { kind: 'help' }, text.help.title)
   else if (action.kind === 'change') void showChange($, action.id, lang)
+  else if (action.kind === 'pick') void update($, picked, () => action.name)
   else if (action.kind === 'roadmap') void update($, shown, () => ROADMAP)
   else if (action.kind === 'stage') void openStage($)
   else if (action.kind === 'document') void openDocument($, action.file, action.from, text)
@@ -300,12 +302,20 @@ async function openStage($: EngineInterface): Promise<void> {
   await openDetail($, { kind: 'stage' }, id ?? DETAIL)
 }
 
-/** What the screens draw from: the last read, the panel shown, the session's change, the clock, a read under way and the folds. */
+/** What the screens draw from: the last read, the panel shown, the session's change, the clock, a read under way, the folds and the pick. */
 type Drawn = { v: PanelView; show: PanelsShown; own: string | null; ctx: RoadmapCtx }
 
-async function drawnNow($: EngineInterface, isPane = false): Promise<Drawn> {
-  const [v, busy, now, open, show, own] = await Promise.all([read($, view), read($, isReading), $.clock.now(), read($, unfolded), read($, shown), read($, sessionChange)])
-  return { v, show, own, ctx: { now, busy, unfolded: open, ...(isPane && thisMachine !== undefined ? { machine: thisMachine } : {}) } }
+async function drawnNow($: EngineInterface): Promise<Drawn> {
+  const [v, busy, now, open, show, own, choice] = await Promise.all([
+    read($, view),
+    read($, isReading),
+    $.clock.now(),
+    read($, unfolded),
+    read($, shown),
+    read($, sessionChange),
+    read($, picked),
+  ])
+  return { v, show, own, ctx: { now, busy, unfolded: open, picked: choice, session: own } }
 }
 
 /**
@@ -354,23 +364,29 @@ const screenRows = (d: Drawn, word: ScreenWord, text: PanelText, lang: Lang): Ro
 }
 
 /**
- * The text of `/devkit-panel status [<word>]` and the tool, as plain lines from the last read; nothing runs. With no word the screen
- * the main pane shows; before any read, the one not-read line; outside a devkit project or with no scripts, its one line.
+ * The text of `/devkit-panel status [<word> [<name>]]` and the tool, as plain lines from the last read; nothing runs. With no word the
+ * screen the main pane shows; before any read, the one not-read line; outside a devkit project or with no scripts, its one line. With a
+ * roadmap's name (`status roadmap <name>`) that roadmap is drawn in the place of the selected one, the pane's choice left as it is.
  */
-async function statusText($: EngineInterface, text: PanelText, lang: Lang, word?: ScreenWord): Promise<string> {
+async function statusText($: EngineInterface, text: PanelText, lang: Lang, word?: ScreenWord, name?: string): Promise<string> {
   const d = await drawnNow($)
   if (d.v.kind === 'report' && d.v.refreshedAt === undefined && !d.ctx.busy) return text.footer.notRead
   if (word === undefined || d.v.kind !== 'report') return rowsText(mainRows(d, text)).join('\n')
-  return rowsText(screenRows(d, word, text, lang)).join('\n')
+  const board = d.v.boards?.value
+  if (name === undefined || board === undefined || board.roadmaps.length === 0) return rowsText(screenRows(d, word, text, lang)).join('\n')
+  const names = board.roadmaps.map(r => r.name)
+  if (!names.includes(name)) return text.status.noRoadmapCalled(name, names)
+  return rowsText(screenRows({ ...d, ctx: { ...d.ctx, picked: name } }, word, text, lang)).join('\n')
 }
 
-/** `/devkit-panel [status [roadmap|change|stage|help]]`: no word toggles the pane, `status` prints a screen, anything else the usage line. */
+/** `/devkit-panel [status [roadmap [<name>]|change|stage|help]]`: no word toggles the pane, `status` prints a screen, anything else the usage line. */
 async function commandText($: EngineInterface, args: string, text: PanelText, lang: Lang): Promise<string> {
   const words = args.trim().split(/\s+/).filter(w => w !== '')
   if (words.length === 0) return text.command[await togglePane($, text, lang)]
   const word = words[1]
-  if (words[0] !== 'status' || words.length > 2 || (word !== undefined && !isScreenWord(word))) return text.status.usage
-  return statusText($, text, lang, word)
+  const name = words[2]
+  if (words[0] !== 'status' || words.length > 3 || (word !== undefined && !isScreenWord(word)) || (name !== undefined && word !== 'roadmap')) return text.status.usage
+  return statusText($, text, lang, word, name)
 }
 
 export const register: Register = (on, options) => {
@@ -381,8 +397,8 @@ export const register: Register = (on, options) => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'devkit-panel',
-      description: 'Toggle the devkit panel (status [roadmap|change|stage|help]: print a screen as text)',
-      argumentHint: '[status [roadmap|change|stage|help]]',
+      description: 'Toggle the devkit panel (status [roadmap [<name>]|change|stage|help]: print a screen as text)',
+      argumentHint: '[status [roadmap [<name>]|change|stage|help]]',
     })
     await $.tool.register({
       name: 'status',
@@ -416,7 +432,7 @@ export const register: Register = (on, options) => {
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text, Button, Code, Markdown } = $.ui.resolve(e)
-    return renderRows({ Box, Text, Button, Code, Markdown }, mainRows(await drawnNow($, true), text), press => pressed($, press, lang, text))
+    return renderRows({ Box, Text, Button, Code, Markdown }, mainRows(await drawnNow($), text), press => pressed($, press, lang, text))
   })
 
   // the second pane (D-6): the stage detail of the change shown or the help panel; with no subject (closed) it holds nothing

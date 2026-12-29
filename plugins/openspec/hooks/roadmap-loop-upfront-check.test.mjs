@@ -12,6 +12,7 @@ import {
 import { render, GATE_OF_WHY, main as changeMain, openChange, thisMachine } from './change-loop.mjs';
 import * as changeLoopModule from './change-loop.mjs';
 import * as loopModule from './roadmap-loop.mjs';
+import { commitDayOf } from './board-reads.mjs';
 import { classifyLines, decideRoadmap, boardOf } from './roadmap-loop.mjs';
 import {
   HERE, sessionAct, githubAct, blockedAct, archivedAct, FLYING, say, changesOf, rowAt, inFlight, picture, lkRun, lkStopInput, lkAgentInput, BRIEF, lkProject, LK_ENV, lkOpts, withTmp, nothingRecorded, agentOf, itemsOf, AT, AT2,
@@ -480,9 +481,11 @@ test('change-state-other-machine AC-2 AC-3 an outside change open only on anothe
   const t = remoteProject(['[ ] aaa'], { zzz: me });
   const calls = [];
   const answered = jsonBoardOf(t.main, machinesAt(me, t.other), localSsh(calls));
-  assert.deepEqual(answered.outside, [{ id: 'zzz', machine: me, phases: null, state: lessResults(stateCmd(t.other, 'zzz'), null) }]);
+  const day = commitDayOf(git(t.main, 'cat-file', '-p', 'refs/remotes/origin/zzz'));
+  assert.match(day, /^\d{4}-\d{2}-\d{2}$/);
+  assert.deepEqual(answered.outside, [{ id: 'zzz', machine: me, phases: null, state: lessResults(stateCmd(t.other, 'zzz'), null), lastCommit: day }]);
   assert.deepEqual(calls.map((c) => [c.host, c.argv[3]]), [[me, 'state']], 'one state call');
-  assert.deepEqual(jsonBoardOf(t.main, machinesAt(me, t.other), silentSsh).outside, [{ id: 'zzz', machine: me, phases: null, state: null }]);
+  assert.deepEqual(jsonBoardOf(t.main, machinesAt(me, t.other), silentSsh).outside, [{ id: 'zzz', machine: me, phases: null, state: null, lastCommit: day }]);
 });
 
 // The probe run by itself, as ssh would run it: `installed` is the content of the other machine's installed_plugins.json (null: no
