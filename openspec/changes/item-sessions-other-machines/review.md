@@ -1,4 +1,4 @@
-<!-- devkit-stage review result=failed attempt=1 commit=6b905d359dd1690965d09e201c2c82d0fb605f08 -->
+<!-- devkit-stage review result=failed attempt=2 commit=d9019d3212f6147ca0426fcb190c0899a3b7b3cd -->
 
 # Review: item-sessions-other-machines, round 1
 
@@ -40,3 +40,30 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: item-sessions-other-machines, round 2
+
+Path: agents · range `origin/main...HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | d9019d3 |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | d9019d3 |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | d9019d3 |
+| test-coverage-reviewer | rejected | 0 | 1 | 1 | 0 | d9019d3 |
+| security-reviewer | approved | 0 | 0 | 0 | 0 | d9019d3 |
+| architecture-reviewer | approved | 0 | 0 | 0 | 0 | d9019d3 |
+
+Consensus: FAIL (round 2/2)
+
+## Open findings
+- test-coverage-reviewer — [important] plugins/openspec/hooks/roadmap-loop.mjs:2208 — [5] A rewrite of a `resend` order that fails is untested: replacing `else rewritten.push(id)` by an unconditional push turns no test red; failure: `item-facts` answers but `item-order` fails, the mark is dropped and a message sent, the other machine stays `stopping` and the order is never written again; write in: roadmap-loop-remote-items.test.mjs, T-61 (`node:test`), a `marked()` case with `farSsh({ orderFails })` asserting no order action, `resend` still true and the `roadmap-order-unwritten` line.
+
+## Refuted by verification
+None.
+
+## Notes
+- The one finding verified this round is test-coverage F8; its three verifiers agreed.
+
+## Next
+Consensus deadlock after round 2: the owner decides.
