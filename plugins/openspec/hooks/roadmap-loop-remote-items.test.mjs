@@ -1127,16 +1127,16 @@ test('remote-items AC-1 run: with the host listed, a placed record naming it and
 // Invariant (AC-6): the board reads a remote item whose session is marked lost as having no session on its host, with the command; the same record not lost has one. Layer: the board's `boardPlaces`. Suite: this file.
 test('remote-items AC-6 board: a remote item whose session is lost reads has no session on its host with the command', () => {
   const project = (lost) => {
-    const t = projectOf(['[ ] a'], { a: FAR });
-    putRun(t.main, { queue: ['a'], places: 1, items: { a: ITEM({ session: 'local_a', lost, remote: entryAt(t.other) }) } });
+    const t = projectOf(['[ ] aa'], { aa: FAR });
+    putRun(t.main, { queue: ['aa'], places: 1, items: { aa: ITEM({ session: 'local_a', lost, remote: entryAt(t.other) }) } });
     return t.main;
   };
   const lost = project(ago(60_000));
   const kept = project(null);
   for (const lang of ['en', 'pt-BR']) {
     const there = render(lang, 'remote.open', { machine: FAR });
-    assert.equal(rowOf(lost, lang, 'a'), `${there} · ${render(lang, 'running.item-no-session-on', { machine: FAR, command: '/devkit roadmap' })}`, `${lang}: lost`);
-    assert.equal(rowOf(kept, lang, 'a'), `${there} · ${render(lang, 'running.item-session-on', { machine: FAR })}`, `${lang}: not lost`);
+    assert.equal(rowOf(lost, lang, 'aa'), `${there} · ${render(lang, 'running.item-no-session-on', { machine: FAR, command: '/devkit roadmap' })}`, `${lang}: lost`);
+    assert.equal(rowOf(kept, lang, 'aa'), `${there} · ${render(lang, 'running.item-session-on', { machine: FAR })}`, `${lang}: not lost`);
   }
 });
 
@@ -1176,7 +1176,7 @@ const ENDED = () => ({ why: 'done', at: ago(60_000), task: null });
 const loadHold = () => ({ kind: 'load', at: ago(20 * 60_000), recheckAt: null, params: {} });
 const orderOf = (session, over = {}) => ({ at: ago(60_000), session, claimedAt: null, ...over });
 // The start of a message up to `param`: the ids of `{list}` and the command are matched apart from it.
-const prefixOf = (key, params, param) => render('en', key, { ...params, [param]: '\0' }).split('\0')[0];
+const prefixOf = (key, params, param) => render('en', key, { list: '', command: '', ...params, [param]: '\0' }).split('\0')[0];
 const archiveHere = (root, id) => {
   mkdirSync(join(root, 'openspec', 'changes', 'archive', `2026-12-12-${id}`), { recursive: true });
   writeFileSync(join(root, 'openspec', 'changes', 'archive', `2026-12-12-${id}`, 'proposal.md'), `# ${id}\n`);
@@ -1570,7 +1570,7 @@ test('remote-items AC-12 start anyway: an ordered item its machine\'s load holds
   putFar(t, {
     queue: ['ee', 'ff'], places: 2,
     items: { ee: ITEM({ session: 'local_ee' }), ff: ITEM({ session: 'local_ff' }) },
-    orders: { ee: orderOf('local_ee'), ff: orderOf('local_ff') },
+    orders: { ee: orderOf('local_ee', { claimedAt: ago(30_000) }), ff: orderOf('local_ff') }, // ee's drive had claimed before the load held it
     holds: { ee: loadHold() }, queued: { ff: { at: ago(60_000), why: 'place' } },
   });
   const r = anywayOn(t, { ssh: packSsh() });

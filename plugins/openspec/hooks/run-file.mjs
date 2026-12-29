@@ -29,6 +29,15 @@ export const emptyRun = () => ({
 
 // A claim is live while its heartbeat is younger than `CLAIM_STALE_MS` (D-2), which moved into guard.mjs (D-38 (b): the guard reads a claim too) and is exported again here.
 
+// The run a write or a read on another machine's behalf starts from (item-sessions-other-machines D-13): the file as it is while it has not ended, else the empty run, keeping only what is not
+// that run's: the train's record, `liveChecked`, `capacity`, `placed`, `waits`, `inflight`, a `task` an earlier version left and each live claim.
+export function afterEnd(run, at = Date.now()) {
+  if (run.ended === null) return run;
+  const { train, liveChecked, capacity, placed, waits, inflight, task } = run;
+  const claims = Object.fromEntries(Object.entries(run.claims).filter(([, claim]) => liveClaim(claim, at)));
+  return { ...emptyRun(), train, liveChecked, capacity, placed, waits, inflight, task, claims };
+}
+
 // A train claim is idle, and no longer holds the train, when its heartbeat is older than this and no departure is at work (helper-conductor D-38 (a)3); `DEVKIT_TRAIN_IDLE_MS`,
 // a whole number of milliseconds from 1000 up, replaces it, as `DEVKIT_CLAIM_STALE_MS` does the claim's two hours. A change's claim keeps D-2's two hours.
 export const TRAIN_IDLE_MS = 15 * 60 * 1000;
@@ -269,7 +278,7 @@ export function machineEntryProblem(entry) {
 // The machine an item's session lives on: the host its run file record names, else this machine.
 export const itemMachineOf = (run, id) => run.items[id]?.remote?.host ?? thisMachine();
 
-// items { <id>: { session, marker, at, refused, lost } }, orders { <id>: { at, session, claimedAt } }, wakes { <id>: { at, key } }, titles { <id>: { session, title, at } }: an entry is kept only when whole.
+// items { <id>: { session, marker, at, refused, lost } }, orders { <id>: { at, session, claimedAt, resend? } } (`resend`, only `true`: the order is written again on its machine), wakes { <id>: { at, key } }, titles { <id>: { session, title, at } }: an entry is kept only when whole.
 // An item also keeps `round`, the round of the round run that kept it, when it is a round label; any other value is dropped and the item kept.
 // An item also keeps `remote`, `{ host, folder, places }`, the machine of an item whose session lives there, when it is whole by `machineEntryProblem`; an item whose `remote` is there and not whole is dropped.
 const isNullOrString = (v) => v === null || typeof v === 'string';
@@ -282,7 +291,7 @@ function readSessions(parsed, run) {
       run.items[id] = { session: e.session, marker: e.marker, at: e.at, refused: e.refused, lost: e.lost, ...(isRoundLabel(e.round) ? { round: e.round } : {}), ...(remote ? { remote: { host: e.remote.host, folder: e.remote.folder, places: e.remote.places } } : {}) };
     }
   }
-  for (const [id, e] of entries(parsed.orders)) if (typeof e.at === 'string' && typeof e.session === 'string' && isNullOrString(e.claimedAt)) run.orders[id] = { at: e.at, session: e.session, claimedAt: e.claimedAt };
+  for (const [id, e] of entries(parsed.orders)) if (typeof e.at === 'string' && typeof e.session === 'string' && isNullOrString(e.claimedAt)) run.orders[id] = { at: e.at, session: e.session, claimedAt: e.claimedAt, ...(e.resend === true ? { resend: true } : {}) };
   for (const [id, e] of entries(parsed.wakes)) if (typeof e.at === 'string' && typeof e.key === 'string') run.wakes[id] = { at: e.at, key: e.key };
   for (const [id, e] of entries(parsed.titles)) if (typeof e.session === 'string' && typeof e.title === 'string' && typeof e.at === 'string') run.titles[id] = { session: e.session, title: e.title, at: e.at };
 }
@@ -491,7 +500,7 @@ export function writeRun(file, change, { times, sleep, timeout } = {}) {
 export const itemSessionOf = (run, id) => (Object.hasOwn(run.orders, id) ? sessionOfItem(run, id) : null);
 
 // An order no session took up yet holds a place until it goes stale or its session claims.
-const orderCounted = (run, id, o, at) => o.claimedAt === null && at - Date.parse(o.at) < claimStaleMs() && !liveClaim(run.claims[id], at);
+export const orderCounted = (run, id, o, at) => o.claimedAt === null && at - Date.parse(o.at) < claimStaleMs() && !liveClaim(run.claims[id], at);
 
 // The places a run's clone holds at `at`: its live claims and its pending orders (`orderCounted`). An order of a line `readError(id)` says cannot be read takes no place either.
 // `skip(id)`, when given, leaves an id's pending order out (the order of an item on another machine takes no place here).
@@ -501,14 +510,14 @@ export function placesHeld(run, at, readError, skip) {
   return { live, pending };
 }
 
-// The facts of one id of an item on another machine (item-sessions-other-machines D-10): `facts.remote` is a Map id -> `{ host, load, free, claimedAt, wake }` of the machine that holds the item,
+// The facts of one id of an item on another machine (item-sessions-other-machines D-10, D-14): `facts.remote` is a Map id -> `{ host, load, free, claimedAt, wake, marker, live, counted }` of the machine that holds the item,
 // or null for a machine that did not answer. Gives `undefined` for a local id (today's rules), null for a silent machine, else those facts.
 export const remoteOf = (facts, id) => (facts.remote?.has(id) ? facts.remote.get(id) : undefined);
 
 // The ids, in queue order, that may be ordered now (D-8). `facts` is `localFacts`' plus `waiting` (ids whose `after:` is not archived) and `trainFirst`.
 // An order no session took up, to the item's current session, is given again once past the redo bound; its own entry takes no place from it.
 // `facts.readError(id)`, when given, is a string for a line that cannot be read; it is called for a pending order and, last, for a candidate,
-// and such an id is left out and takes no place.
+// and such an id is left out and takes no place. An id of `facts.resending` is left out too: its order is written again in the same call.
 export function orderReady(run, facts, now = Date.now()) {
   const at = timeOf(now);
   if (facts.trainFirst === true || run.stopping) return [];
@@ -519,7 +528,7 @@ export function orderReady(run, facts, now = Date.now()) {
   const pickedOn = new Map(); // the remote orders already picked in this call, by machine (r3)
   const out = [];
   for (const id of queueIds(run)) {
-    if (facts.archived.has(id) || liveClaim(run.claims[id], at)) continue;
+    if (facts.archived.has(id) || facts.resending?.has(id) || liveClaim(run.claims[id], at)) continue;
     const far = remoteOf(facts, id);
     if (far === null) continue; // r1: the machine did not answer
     const hold = run.holds[id];
@@ -536,7 +545,9 @@ export function orderReady(run, facts, now = Date.now()) {
       own = order && orderCounted(run, id, order, at) ? 1 : 0;
       if (live + pending - own >= run.places) continue;
     } else {
-      own = order && claimedAt === null && at - Date.parse(order.at) < claimStaleMs() ? 1 : 0; // its own pending order, counted there
+      // Its own share of the places taken there, once (D-14): an old session's claim or order that the write of this order drops, or its own pending order.
+      const replaced = typeof far.marker === 'string' && far.marker !== run.items[id].marker && far.counted === true;
+      own = replaced || (order && claimedAt === null && at - Date.parse(order.at) < claimStaleMs()) ? 1 : 0;
       if (far.free + own - (pickedOn.get(far.host) ?? 0) < 1) continue; // r3
     }
     if (facts.readError?.(id) !== undefined) continue;

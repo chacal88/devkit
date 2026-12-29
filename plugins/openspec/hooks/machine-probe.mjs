@@ -10,8 +10,9 @@
 // Verb `checkout <folder> <id>`: fetches the change's branch into the clone at `<folder>` and prints `{ "version": 1, "worktree": "<path>" }`,
 // the worktree of that clone already on the branch, else `<folder>/.claude/worktrees/<id>` made from the branch.
 //
-// Verbs `item-facts <folder> <wanted> <roadmap> <limit> <id>...` (read-only) and `item-order <folder> <wanted> <roadmap> <id> <marker> <session> <places>` (the one write: that clone's order for one
-// item, item-sessions-other-machines D-6, D-7). Both check the installation of the pack first (`packFor`): none prints `code: "pack-missing"`, a version other than `<wanted>` prints
+// Verbs `item-facts <folder> <wanted> <roadmap> <limit> <id>...` (read-only) and three writes in that clone's run file (item-sessions-other-machines D-6, D-7, D-15, D-16): `item-order <folder> <wanted> <roadmap>
+// <id> <marker> <session> <places>` (the order for one item), `item-stop <folder> <wanted> <roadmap> <id>...` (the flag of a stop) and `item-anyway <folder> <wanted> <roadmap> <limit> <places> <ordered>
+// <unordered>` (start anyway; each list comma separated, `-` when empty). All check the installation of the pack first (`packFor`): none prints `code: "pack-missing"`, a version other than `<wanted>` prints
 // `code: "pack-version"` with `installed`; both exit 3. Then they run the installed pack's `roadmap-loop.mjs` verb of the same name in `<folder>` and print its object with `pack: { hooks, version }` added.
 
 import { readFileSync } from 'node:fs';
@@ -135,4 +136,10 @@ else if (verb === 'item-facts' && args.length >= 4) {
 } else if (verb === 'item-order' && args.length === 7) {
   const [folder, wanted, roadmap, id, marker, session, places] = args;
   itemVerb(folder, wanted, 'item-order', ['--roadmap', roadmap, '--change', id, '--marker', marker, '--session', session, '--places', places]);
+} else if (verb === 'item-stop' && args.length >= 4) {
+  const [folder, wanted, roadmap, ...ids] = args;
+  itemVerb(folder, wanted, 'item-stop', ['--roadmap', roadmap, ...ids.flatMap((id) => ['--change', id])]);
+} else if (verb === 'item-anyway' && args.length === 7) {
+  const [folder, wanted, roadmap, limit, places, ordered, unordered] = args;
+  itemVerb(folder, wanted, 'item-anyway', ['--roadmap', roadmap, '--load-limit', limit, '--places', places, '--ordered', ordered, '--unordered', unordered]);
 } else failWith(`unknown verb or arguments: ${[verb, ...args].join(' ')}`);

@@ -37,7 +37,7 @@ import { loadavg as osLoadavg, cpus as osCpus } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, DEFAULT_GATES, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue, sessionOfItem, giveTitle, renamesDue, RUN_LOCK, writeRun, itemSessionOf, machineEntryProblem, itemMachineOf, placesHeld } from './run-file.mjs';
+import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, DEFAULT_GATES, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue, sessionOfItem, giveTitle, renamesDue, RUN_LOCK, writeRun, itemSessionOf, machineEntryProblem, itemMachineOf, placesHeld, afterEnd, orderCounted } from './run-file.mjs';
 import { recordedTask } from './jira-task.mjs';
 import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
 import { slotHold } from './test-slots.mjs';
@@ -134,7 +134,7 @@ export function parseMachines(text) {
 // ---------------------------------------------------------------- asking another machine (remote-worker D-6)
 
 const PROBE_FILE = join(HOOKS_DIR, 'machine-probe.mjs');
-const ASK_TIMEOUT_MS = { state: 20_000, checkout: 120_000, 'item-facts': 20_000, 'item-order': 20_000 };
+const ASK_TIMEOUT_MS = { state: 20_000, checkout: 120_000, 'item-facts': 20_000, 'item-order': 20_000, 'item-stop': 20_000, 'item-anyway': 20_000 };
 const shellWord = (word) => (/^[\w@%+=:,./-]+$/.test(word) ? word : `'${word.replace(/'/g, `'\\''`)}'`);
 
 // The real `ssh`: no prompt, five seconds to connect; the words go through the other machine's shell, so each is quoted.
@@ -450,12 +450,15 @@ export function boardPlaces(f) {
   // The row of an open change names its machine whenever another machine is listed or holds a change (D-5).
   const tagged = (e, text) => (showMachine ? `${text} · ${e.state === 'remote' ? (e.machine ?? say('machine.unknown')) : f.thisMachine}` : text);
   const phasesOf = (id) => f.phaseTotals?.[id] ?? null;
+  // The words of an item of a conducted run whose session lives on another machine and that has no folder here (item-sessions-other-machines D-18), else null.
+  const itemRowOf = (id) => (f.run && isConducted(f.run) && f.run.items[id]?.remote ? remoteWords(f, f.run, id, say) : null);
   const out = [];
   const place = (id, block, group, text, extra = {}) => out.push({ id, block, group, text, ...extra });
   for (const l of f.lines) {
     const e = entryOf(l.id);
     const far = remote.find((r) => r.id === l.id);
-    if (far) place(l.id, 'running', 'inProgress', tagged(far, remoteText(far, f, say)), { machine: far.machine ?? null, phases: phasesOf(l.id) });
+    const words = e ? null : itemRowOf(l.id);
+    if (far) place(l.id, 'running', 'inProgress', words === null ? tagged(far, remoteText(far, f, say)) : `${remoteText(far, f, say)} · ${words}`, { machine: far.machine ?? null, phases: phasesOf(l.id) });
     else if (e?.unreadable) {
       const text = say('roadmap-blocked', { id: l.id, why: 'unreadable', error: e.params.error });
       place(l.id, 'blocked', 'stuck', tagged(e, text), { reason: text });
@@ -466,7 +469,7 @@ export function boardPlaces(f) {
       else if (block === 'blocked') place(l.id, block, 'stuck', row, { reason: text });
       else if (code === 'held-after') place(l.id, block, 'waiting', row, { waitsFor: f.run?.holds?.[l.id]?.params?.after ?? null });
       else place(l.id, block, 'ready', row);
-    } else if (l.cls === 'ready') place(l.id, 'queue', 'ready', say(readyKey(l.id)));
+    } else if (l.cls === 'ready') place(l.id, 'queue', 'ready', words ?? say(readyKey(l.id)));
     else if (l.cls === 'waiting') {
       const after = l.waitsToken ?? l.waitsFor;
       place(l.id, 'queue', 'waiting', say('queue.after', { after }), { waitsFor: after });
@@ -637,6 +640,12 @@ const GATE_PHRASE_OF = { 'review-round': 'dispute', 'pr-decision': 'decision' };
 const BLOCK_OF_STATE = { 'waiting-for-owner': 'owner', blocked: 'blocked', running: 'running', 'waiting-on-github': 'running' };
 // The command that runs a roadmap: with no name it runs the default one only, and a round run names its round (ADR 0039 decisions 2 and 3).
 const roadmapCommandOf = (name, round = null) => `/devkit roadmap${!name || name === 'default' ? '' : ` ${name}`}${round ? ` round ${round}` : ''}`;
+// The one wording of a run record that holds `remote` (D-18): its machine, and whether it has a session there, waits for the stop, or has none.
+function remoteWords(f, run, id, say) {
+  const machine = run.items[id].remote.host;
+  if (sessionOfItem(run, id) === null) return say('running.item-no-session-on', { machine, command: roadmapCommandOf(f.roadmap, run.items[id].round ?? null) });
+  return say(f.run.stopping ? 'running.item-stopping-on' : 'running.item-session-on', { machine });
+}
 function stateRow(e, f, say, lang) {
   // In a conducted run (helper-conductor D-2) the claims, holds and lines are the run file's, not the machine claims `f.claims` holds.
   const run = f.run && isConducted(f.run) ? { ...f, items: f.run.items, ended: f.run.ended, claims: f.run.claims, holds: f.run.holds, ownerWaits: f.run.ownerWaits } : f;
@@ -649,10 +658,9 @@ function stateRow(e, f, say, lang) {
   if (s.state === 'waiting-on-github') return [block, say('running.github', { what: s.reason.code })];
   if (s.reason?.code === 'ready' && facts.conducted) {
     // How the change goes on: the item's own session, else no session until the command is typed again; an item on another machine names it (item-sessions-other-machines D-11).
-    const machine = run.items?.[e.id]?.remote?.host;
-    if (sessionOfItem(run, e.id) !== null) return [block, machine === undefined || f.run.stopping ? say(f.run.stopping ? 'running.item-stopping' : 'running.item-session') : say('running.item-session-on', { machine })];
-    const command = roadmapCommandOf(f.roadmap, run.items?.[e.id]?.round ?? null);
-    return [block, machine === undefined ? say('running.item-no-session', { command }) : say('running.item-no-session-on', { machine, command })];
+    if (run.items?.[e.id]?.remote) return [block, remoteWords(f, run, e.id, say)];
+    if (sessionOfItem(run, e.id) !== null) return [block, say(f.run.stopping ? 'running.item-stopping' : 'running.item-session')];
+    return [block, say('running.item-no-session', { command: roadmapCommandOf(f.roadmap, run.items?.[e.id]?.round ?? null) })];
   }
   const title = s.stageTitle ?? '';
   const total = f.phaseTotals?.[e.id];
@@ -1259,7 +1267,7 @@ function withoutWaits(waits, gone) {
 
 // ---------------------------------------------------------------- the command line
 
-const USAGE = 'usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency <c>] [--live <id>]... [--live-unknown] (the owner\'s arguments on standard input) | run --recorded --lang <l> --load-limit <p> | item-facts --roadmap <name> --load-limit <p> --change <id>... | item-order --roadmap <name> --change <id> --marker <m> --session <s> --places <n> | started --roadmap <name> --lang <l> --load-limit <p> (a JSON array on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--start-anyway] [--roadmap <name>] [--round <k>] '
+const USAGE = 'usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency <c>] [--live <id>]... [--live-unknown] (the owner\'s arguments on standard input) | run --recorded --lang <l> --load-limit <p> | item-facts --roadmap <name> --load-limit <p> --change <id>... | item-order --roadmap <name> --change <id> --marker <m> --session <s> --places <n> | item-stop --roadmap <name> --change <id>... | item-anyway --roadmap <name> --load-limit <p> --places <n> --ordered <ids> --unordered <ids> | started --roadmap <name> --lang <l> --load-limit <p> (a JSON array on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--start-anyway] [--roadmap <name>] [--round <k>] '
   + '| status --lang <l> --load-limit <p> [--machines <json>] [--json] [--board] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] '
   + '| hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | merge-base --change <id> --lang <l> '
   + '| push --change <id> --what grill|plan|open --lang <l> '
@@ -1543,9 +1551,16 @@ function runCmd(args, ctx) {
   if (opts.flag['--recorded']) return { code: 0, stdout: recordedText(file), stderr: '' };
   const session = opts.value['--session'];
   if (!session) throw new LoopUsageError(`run needs --session; ${USAGE}`);
+  const now = new Date().toISOString();
+  // The end of a stopped run: recorded only with no live claim here and no train claim at work.
+  const endStopped = (run) => {
+    const standing = roadmap === 'default' ? run : readRun(runFilePath(start));
+    if (Object.values(run.claims).some((c) => liveClaim(c)) || trainClaimBusy(standing.train, { trainAtWork: trainAtWorkOf(start, ctx.env) })) return false;
+    endRun(run, 'stopped', now);
+    return true;
+  };
   const before = word.kind === 'stop' ? readRun(file) : null;
   if (before !== null && !isConducted(before) && before.task === null) return legacyStop(ctx, { opts, start, lang, listed, roadmap, round });
-  const now = new Date().toISOString();
   const { queue, open } = word.kind === 'stop' ? { queue: null, open: [] } : queueOf(start, mine, round, ctx);
   // Where each queued item lives and what it needs (D-1, D-2): judged on the run file as the typed run will keep it. `noSession` holds an item no session is started for, with its reason and line params.
   const places = new Map();
@@ -1582,6 +1597,7 @@ function runCmd(args, ctx) {
     }
   }
   let placesBefore = null;
+  let stopping = null; // the remote items a typed stop still has to reach (D-15)
   let end = null;
   let taskLeft = null;
   updateRun(file, (run) => {
@@ -1589,13 +1605,13 @@ function runCmd(args, ctx) {
     run.task = null;
     if (word.kind === 'stop') { // D-5: stopping is this run's; with no live claim and no live train claim the end is recorded at once
       run.stopping = true;
-      const standing = roadmap === 'default' ? run : readRun(runFilePath(start));
-      if (!Object.values(run.claims).some((c) => liveClaim(c)) && !trainClaimBusy(standing.train, { trainAtWork: trainAtWorkOf(start, ctx.env) })) {
-        endRun(run, 'stopped', now);
-        end = { why: 'stopped' };
-      }
+      const { archived } = localFacts(start, run, ctx.env);
+      const ids = stopIdsOf(run, (id) => archived.has(id) || ['archived', 'skipped'].includes(run.holds[id]?.kind));
+      if (ids.length > 0) stopping = { run: structuredClone(run), ids }; // the end waits for those machines
+      else if (endStopped(run)) end = { why: 'stopped' };
       return run;
     }
+    const halted = run.stopping || run.ended !== null;
     const same = run.session === session && !opts.flag['--fresh'];
     if (same) placesBefore = run.places; // U4
     else { // U5: the places, queue and waits, the conductor's records and the changes placed on other machines outlive the session that started them; the anyway does not
@@ -1611,6 +1627,19 @@ function runCmd(args, ctx) {
       if (place.kind === 'remote') { delete run.orders[id]; delete run.wakes[id]; }
       run.items[id] = { session: null, marker: markers.get(id), at: now, refused: null, lost: null, ...(place.kind === 'remote' ? { remote: { host: place.entry.host, folder: place.entry.folder, places: place.entry.places } } : {}) };
     }
+    // A recorded session counted closed whose machine cannot take a new one is lost (D-17): no order, no wake-up, and the next typed run starts it again.
+    for (const id of queue) {
+      if (needs.get(id) !== 'start' || markers.has(id) || places.get(id).kind !== 'remote') continue;
+      const item = run.items[id];
+      if (item && typeof item.session === 'string' && item.lost === null) item.lost = now;
+    }
+    // A run typed again after a stop or an end writes the order of each kept remote session again, which clears the flag there; a lost session takes none (D-15).
+    for (const id of queue) {
+      const order = run.orders[id];
+      if (!order || !run.items[id]?.remote) continue;
+      if (run.items[id].lost !== null) delete order.resend;
+      else if (halted && needs.get(id) === 'keep') order.resend = true;
+    }
     // Each item keeps the round of the run that kept it, so the command to type again can name it; a run with no round takes it off.
     for (const id of queue) {
       if (!run.items[id]) continue;
@@ -1620,6 +1649,12 @@ function runCmd(args, ctx) {
     for (const key of ['items', 'orders', 'wakes', 'titles']) for (const id of Object.keys(run[key])) if (!queue.includes(id) || places.get(id)?.kind === 'none') delete run[key][id]; // an item of a machine the setting does not list is no longer conducted (D-1)
     return run;
   }, { sleep: ctx.lockSleep });
+  let unsent = [];
+  if (stopping) {
+    const far = stopRemote(stopping.run, stopping.ids, { machines: listed.machines, roadmap, lang, ssh: ctx.ssh });
+    unsent = far.lines;
+    if (!far.live && far.lines.length === 0) updateRun(file, (cur) => { if (cur.stopping && endStopped(cur)) end = { why: 'stopped' }; return cur; }, { sleep: ctx.lockSleep });
+  }
   const say = (key, params) => render(lang, key, params);
   const limit = limitOf(opts.value['--load-limit']);
   const placeOf = (id) => (places.get(id).kind === 'remote' ? { ...places.get(id), hooks: hooksOf.get(id) } : places.get(id));
@@ -1630,7 +1665,7 @@ function runCmd(args, ctx) {
   const leftLine = taskLeft ? [say('roadmap-task-left', { task: taskLeft })] : [];
   if (word.kind === 'stop') {
     if (end) decision.end = { ...end, reply: [say('roadmap-ended-stopped'), ...leftLine].join('\n') };
-    else preface = [say('roadmap-stopping'), ...leftLine].map((t) => `${t}\n`).join('');
+    else preface = [say('roadmap-stopping'), ...unsent, ...leftLine].map((t) => `${t}\n`).join('');
   } else {
     const plains = [];
     if (placesBefore !== null && placesBefore !== word.places) plains.push(say('roadmap-places', { places: word.places, open: open.length }));
@@ -1796,11 +1831,13 @@ function itemFactsCmd(args, ctx) {
   const ids = (opts.many['--change'] ?? []).map(itemIdOf);
   const { limit, load } = settingsOf(ctx, opts);
   const start = rootOf(ctx.cwd);
-  const run = readRun(runFilePath(start, roadmap));
   const at = Date.now();
+  const run = afterEnd(readRun(runFilePath(start, roadmap)), at);
   const { live, pending } = placesHeld(run, at);
   const wakes = new Map(wakeDue(run, { ...localFacts(start, run, ctx.env), load, limit }, at).map(({ id, key }) => [id, key]));
-  const items = Object.fromEntries(ids.map((id) => [id, { marker: run.items[id]?.marker ?? null, claimedAt: run.orders[id]?.claimedAt ?? null, wake: wakes.get(id) ?? null }]));
+  // `live`: its claim here is live; `counted`: it is one of `taken` (D-14).
+  const holds = (id) => ({ live: liveClaim(run.claims[id], at), counted: liveClaim(run.claims[id], at) || (Object.hasOwn(run.orders, id) && orderCounted(run, id, run.orders[id], at)) });
+  const items = Object.fromEntries(ids.map((id) => [id, { marker: run.items[id]?.marker ?? null, claimedAt: run.orders[id]?.claimedAt ?? null, wake: wakes.get(id) ?? null, ...holds(id) }]));
   return { code: 0, stdout: json({ version: 1, load, taken: live + pending, ran: typeof run.session === 'string' && run.ended === null, items }), stderr: '' };
 }
 
@@ -1815,15 +1852,14 @@ function itemOrderCmd(args, ctx) {
   if (!/^[0-9a-f]{16}$/.test(marker)) throw invalid(`--marker needs 16 hexadecimal digits: got ${JSON.stringify(marker)}`);
   const session = opts.value['--session'];
   if (session === '') throw invalid('--session needs the id of a session');
-  if (!/^\d{1,2}$/.test(opts.value['--places']) || Number(opts.value['--places']) < 1) throw invalid(`--places needs a whole number from 1 to 99: got ${JSON.stringify(opts.value['--places'])}`);
-  const places = Number(opts.value['--places']);
+  const places = placesOf(opts.value['--places']);
   const start = rootOf(ctx.cwd);
   const file = runFilePath(start, roadmap);
   const now = new Date().toISOString();
-  updateRun(file, (run) => {
-    if (typeof run.session === 'string' && run.ended === null) {
-      throw new ItemRefusal(`a run of the roadmap ${roadmap} typed on this machine has not ended (${file}); /devkit roadmap stop typed here, or deleting that file, clears it`, 'run-typed-there');
-    }
+  updateRun(file, (read) => {
+    refuseTypedRun(read, roadmap, file);
+    const run = afterEnd(read);
+    if (read.ended !== null) delete run.claims[id]; // the ended run's items are gone, so no marker says the claim is this session's (D-13)
     if (!run.queue.includes(id)) run.queue.push(id);
     const same = run.items[id]?.marker === marker && run.orders[id]?.session === session;
     if (!same) {
@@ -1832,9 +1868,79 @@ function itemOrderCmd(args, ctx) {
       run.orders[id] = { at: now, session, claimedAt: null };
     }
     if (run.session === null) run.places = places;
+    run.stopping = false; // the next order clears the flag of a stop (D-15)
     return run;
   }, { sleep: ctx.lockSleep });
   return { code: 0, stdout: json({ version: 1, ordered: id }), stderr: '' };
+}
+
+// A run typed on this machine that has not ended: no other machine's run writes its file.
+function refuseTypedRun(run, roadmap, file) {
+  if (typeof run.session === 'string' && run.ended === null) {
+    throw new ItemRefusal(`a run of the roadmap ${roadmap} typed on this machine has not ended (${file}); /devkit roadmap stop typed here, or deleting that file, clears it`, 'run-typed-there');
+  }
+}
+
+// `item-stop --roadmap <name> --change <id>...` (D-15): sets `stopping` in a run under way that records one of the ids and is not stopping yet, and answers with the named ids whose claim is live.
+function itemStopCmd(args, ctx) {
+  const opts = parseOpts(args, { values: ['--roadmap'], multi: ['--change'] });
+  if (opts.positional.length) throw new LoopUsageError(`item-stop takes no word; ${USAGE}`);
+  const roadmap = itemRoadmapOf(opts);
+  const ids = (opts.many['--change'] ?? []).map(itemIdOf);
+  const file = runFilePath(rootOf(ctx.cwd), roadmap);
+  const flags = (run) => isConducted(run) && !run.stopping && ids.some((id) => Object.hasOwn(run.items, id));
+  let run = readRun(file);
+  refuseTypedRun(run, roadmap, file);
+  if (flags(run)) { // the file is written only when the flag is to be set
+    run = updateRun(file, (cur) => {
+      refuseTypedRun(cur, roadmap, file);
+      if (flags(cur)) cur.stopping = true;
+      return cur;
+    }, { sleep: ctx.lockSleep });
+  }
+  const at = Date.now();
+  return { code: 0, stdout: json({ version: 1, live: ids.filter((id) => liveClaim(run.claims[id], at)) }), stderr: '' };
+}
+
+// `item-anyway --roadmap <name> --load-limit <p> --places <n> --ordered <ids> --unordered <ids>` (D-16), each list comma separated and `-` when empty: sets `anyway` to the named ids that this
+// machine's load holds now and answers with them. An ordered id has a `load` hold or queue entry; an unordered one needs the load at the limit or above and a place left for it.
+function itemAnywayCmd(args, ctx) {
+  const opts = parseOpts(args, { values: ['--roadmap', '--load-limit', '--places', '--ordered', '--unordered'] });
+  if (opts.positional.length || ['--places', '--ordered', '--unordered'].some((flag) => opts.value[flag] === undefined)) throw new LoopUsageError(`item-anyway needs --places, --ordered and --unordered; ${USAGE}`);
+  const roadmap = itemRoadmapOf(opts);
+  const listOf = (text) => (text === '-' ? [] : text.split(',').map(itemIdOf));
+  const ordered = listOf(opts.value['--ordered']);
+  const unordered = listOf(opts.value['--unordered']);
+  const places = placesOf(opts.value['--places']);
+  const { limit, load } = settingsOf(ctx, opts);
+  const file = runFilePath(rootOf(ctx.cwd), roadmap);
+  refuseTypedRun(readRun(file), roadmap, file);
+  const at = Date.now();
+  let named = [];
+  updateRun(file, (read) => {
+    refuseTypedRun(read, roadmap, file);
+    const run = afterEnd(read, at);
+    named = ordered.filter((id) => run.holds[id]?.kind === 'load' || run.queued[id]?.why === 'load');
+    if (load >= limit) {
+      const { live, pending } = placesHeld(run, at);
+      let left = places - live - pending - named.length;
+      for (const id of unordered) {
+        // What the file holds for an unordered id is an old session's, which the order's write replaces: its own share.
+        const own = liveClaim(run.claims[id], at) || (Object.hasOwn(run.orders, id) && orderCounted(run, id, run.orders[id], at)) ? 1 : 0;
+        if (left + own < 1) continue;
+        named.push(id);
+        left += own - 1;
+      }
+    }
+    run.anyway = named;
+    return run;
+  }, { sleep: ctx.lockSleep });
+  return { code: 0, stdout: json({ version: 1, anyway: named }), stderr: '' };
+}
+
+function placesOf(text) {
+  if (!/^\d{1,2}$/.test(text) || Number(text) < 1) throw invalid(`--places needs a whole number from 1 to 99: got ${JSON.stringify(text)}`);
+  return Number(text);
 }
 
 // The one write `conduct` makes on another machine (item-sessions-other-machines D-9 step 4): `item-order` in the run file of that machine's clone. Returns null once the machine says it
@@ -1845,15 +1951,54 @@ export function orderRemote(remote, { roadmap, id, marker, session, wanted, ssh 
   return answer.data.ordered === id ? null : { error: 'the machine did not confirm the order' };
 }
 
-// The facts `orderReady` and `wakeDue` read for each remote id of a run (D-9 steps 1 and 2) and the hooks folder of each machine's pack, from one read of each machine that holds an item with a live session:
-// `{ facts: Map id -> { host, load, free, claimedAt, wake } | null, hooks: Map id -> folder, silent: [{ machine, error }] }`. A machine that does not answer as the run needs (D-2) gives null for each of its ids.
-function remoteFactsOf(run, ids, { roadmap, limit, ssh }) {
-  const groups = new Map();
-  for (const id of ids) {
-    const remote = run.items[id].remote;
-    groups.set(remote.host, { entry: remote, ids: [...(groups.get(remote.host)?.ids ?? []), id] });
+// Why a machine the `machines` setting no longer holds is not asked.
+const NOT_LISTED = 'it is not in your machines setting';
+
+// The ids of each machine that holds one of the remote `ids` of a run, by the host its record names, in the order given.
+function idsByHost(run, ids) {
+  const hosts = new Map();
+  for (const id of ids) hosts.set(run.items[id].remote.host, [...(hosts.get(run.items[id].remote.host) ?? []), id]);
+  return hosts;
+}
+
+// The one call of a verb that answers with a list, on the machine the setting holds for `host` (D-15, D-16): `{ list }`, else `{ error }` with why it was not reached.
+function askListed(machines, host, verb, argsOf, field, ssh) {
+  const entry = machines.find((m) => m.host === host);
+  if (!entry) return { error: NOT_LISTED };
+  const answer = askMachine(entry, verb, [entry.folder, packVersion(), ...argsOf(entry)], { ssh });
+  if (!answer.ok) return { error: answer.error };
+  return Array.isArray(answer.data[field]) ? { list: answer.data[field] } : { error: `the answer of ${verb} holds no ${field}` };
+}
+
+// The remote items a stop reaches (D-15): ordered here and not over.
+const stopIdsOf = (run, over) => run.queue.filter((id) => isChangeId(id) && run.items[id]?.remote && Object.hasOwn(run.orders, id) && !over(id));
+
+// The stop sent to the listed machines, one `item-stop` call per host: `{ lines, live }`, a line for each machine not known to be stopped and whether a claim is live on one that answered.
+function stopRemote(run, ids, { machines, roadmap, lang, ssh }) {
+  const out = { lines: [], live: false };
+  for (const [host, held] of idsByHost(run, ids)) {
+    const said = askListed(machines, host, 'item-stop', () => [roadmap, ...held], 'live', ssh);
+    if (said.error !== undefined) out.lines.push(render(lang, 'roadmap-stop-unsent', { machine: host, error: said.error, list: held.join(', '), command: `${roadmapCommandOf(roadmap)} stop` }));
+    else if (said.list.length > 0) out.live = true;
   }
-  const out = { facts: new Map(), hooks: new Map(), silent: [] };
+  return out;
+}
+
+// The facts `orderReady` and `wakeDue` read for each remote id of a run (D-9 steps 1 and 2) and the hooks folder of each machine's pack, from one read of each machine that holds an item with a live session:
+// `{ facts: Map id -> { host, load, free, claimedAt, wake, marker, live, counted } | null, hooks: Map id -> folder, entries: Map id -> the setting's entry, silent: [{ machine, error }], left: [{ machine, ids }] }`.
+// A machine is reached only by the setting's entry for the recorded host (D-17): one the setting does not hold is in `left` and, as one that does not answer as the run needs (D-2), gives null for each of its ids.
+// `free` is the entry's places less those taken there, negative when more are taken. A fact of an item speaks for it only under its marker (D-14).
+function remoteFactsOf(run, ids, { machines, roadmap, limit, ssh }) {
+  const groups = new Map();
+  const out = { facts: new Map(), hooks: new Map(), entries: new Map(), silent: [], left: [] };
+  for (const [host, held] of idsByHost(run, ids)) {
+    const entry = machines.find((m) => m.host === host);
+    if (entry) groups.set(host, { entry, ids: held });
+    else {
+      out.left.push({ machine: host, ids: held });
+      for (const id of held) out.facts.set(id, null);
+    }
+  }
   if (groups.size === 0) return out;
   const answers = remoteAnswersOf([...groups.values()], { roadmap, limit, wanted: packVersion(), ssh });
   for (const { entry, ids: held } of groups.values()) {
@@ -1868,8 +2013,10 @@ function remoteFactsOf(run, ids, { roadmap, limit, ssh }) {
     }
     for (const id of held) {
       const item = data.items?.[id];
-      out.facts.set(id, { host: entry.host, load: data.load, free: Math.max(0, run.items[id].remote.places - data.taken), claimedAt: item?.claimedAt ?? null, wake: item?.wake ?? null });
+      const mine = item?.marker === run.items[id].marker;
+      out.facts.set(id, { host: entry.host, load: data.load, free: entry.places - data.taken, claimedAt: mine ? (item.claimedAt ?? null) : null, wake: mine ? (item.wake ?? null) : null, marker: item?.marker ?? null, live: item?.live === true, counted: item?.counted === true });
       out.hooks.set(id, verdict.hooks);
+      out.entries.set(id, entry);
     }
   }
   return out;
@@ -1898,10 +2045,19 @@ function sweepAndDelegate(r, ctx, sweep, { at, now }) {
   return null;
 }
 
+// The ids of the roadmap's lines that wait for their `after:`.
+function waitingIdsOf(start, roadmap, { archived, open }) {
+  const mine = listRoadmaps(start).roadmaps.find((x) => x.name === roadmap);
+  if (!mine) return new Set();
+  return new Set(classifyLines(mine.rounds, { archived, open, previous: new Set(), declared: {} }).filter((l) => l.cls === 'waiting').map((l) => l.id));
+}
+
 // `conduct --roadmap <name> --session <id>` (D-6): the run's session's turn: the sweep, the end, the train, the orders and the wake-ups of its own roadmap.
 function conductCmd(args, ctx) {
-  const opts = parseOpts(args, { values: ['--roadmap', '--session', '--lang', '--load-limit'] });
+  const opts = parseOpts(args, { values: ['--roadmap', '--session', '--lang', '--load-limit', '--machines'] });
   if (opts.positional.length || !opts.value['--session']) throw new LoopUsageError(`conduct needs --session; ${USAGE}`);
+  const listed = machinesOf(opts, normalizeLang(opts.value['--lang']));
+  if (listed.reply) return listed.reply;
   const session = opts.value['--session'];
   const { lang, limit, load } = settingsOf(ctx, opts);
   const say = (key, params) => render(lang, key, params);
@@ -1974,7 +2130,10 @@ function conductCmd(args, ctx) {
   const queue = run.queue.filter(isChangeId);
   const live = Object.values(run.claims).some((c) => liveClaim(c, at));
   const trainNow = trainClaimBusy(standingTrain, { trainAtWork: trainAtWorkOf(start, ctx.env, at) }, at);
-  const why = run.stopping ? (!live && !trainNow ? 'stopped' : null) : queue.every(over) ? 'done' : null;
+  // While stopping, the flag is sent to the listed machines again on every turn (D-15).
+  const far = run.stopping ? stopRemote(run, stopIdsOf(run, over), { machines: listed.machines, roadmap, lang, ssh: ctx.ssh }) : { lines: [], live: false };
+  lines.push(...far.lines);
+  const why = run.stopping ? (!live && !trainNow && !far.live && far.lines.length === 0 ? 'stopped' : null) : queue.every(over) ? 'done' : null;
   if (why) {
     updateRun(file, (cur) => { endRun(cur, why, now); return cur; }, { sleep: ctx.lockSleep });
     return finish({ why, reply: say(`roadmap-ended-${why}`) });
@@ -1995,11 +2154,14 @@ function conductCmd(args, ctx) {
   }
   // 5: the orders, recorded before they are printed. The machines that hold an item with a live session are read once (D-9).
   const remoteIds = run.queue.filter((id) => isChangeId(id) && run.items[id]?.remote);
-  remote = remoteFactsOf(run, remoteIds.filter((id) => sessionOfItem(run, id) !== null && !over(id)), { roadmap, limit, ssh: ctx.ssh });
+  remote = remoteFactsOf(run, remoteIds.filter((id) => sessionOfItem(run, id) !== null && !over(id)), { machines: listed.machines, roadmap, limit, ssh: ctx.ssh });
   for (const { machine, error } of remote.silent) lines.push(say('roadmap-order-machine-silent', { machine, error }));
-  const mine = listRoadmaps(start).roadmaps.find((x) => x.name === roadmap);
-  const classes = mine ? new Map(classifyLines(mine.rounds, { archived: new Set([...archived, ...facts.archived]), open: facts.open, previous: new Set(), declared: {} }).map((l) => [l.id, l.cls])) : new Map();
-  const withWaiting = (f) => ({ ...f, waiting: new Set([...classes].filter(([, cls]) => cls === 'waiting').map(([id]) => id)), trainFirst: false });
+  for (const { machine, ids } of remote.left) lines.push(say('roadmap-machine-left', { machine, list: ids.join(', '), command: roadmapCommandOf(roadmap, run.items[ids[0]].round ?? null) }));
+  // An order marked `resend` is written again with its recorded marker and session, before the new orders and with no load or place rule (D-15).
+  const resending = new Set(remoteIds.filter((id) => run.orders[id]?.resend === true && remote.facts.get(id)));
+  const writeOrder = (id) => orderRemote(remote.entries.get(id), { roadmap, id, marker: run.items[id].marker, session: run.items[id].session, wanted: packVersion(), ssh: ctx.ssh });
+  const waitingIds = waitingIdsOf(start, roadmap, { archived: new Set([...archived, ...facts.archived]), open: facts.open });
+  const withWaiting = (f) => ({ ...f, waiting: waitingIds, resending, trainFirst: false });
   let ordered = [];
   if (orderReady(run, withWaiting(factsOf(run)), at).length > 0) { // the file is written only when there is an order to record
     updateRun(file, (cur) => {
@@ -2010,14 +2172,32 @@ function conductCmd(args, ctx) {
   }
   run = readRun(file);
   const messageFor = (id) => itemMessageOf({ roadmap, id, marker: run.items[id].marker, hooks: remote.hooks.get(id) ?? HOOKS_DIR, lang, limit, remote: remote.hooks.has(id) });
+  const orderAction = (id) => ({ kind: 'order', change: id, to: run.items[id].session, message: messageFor(id), summary: `devkit: ${id} may go on` });
+  const rewritten = [];
+  for (const id of resending) {
+    const failed = writeOrder(id);
+    if (failed !== null) lines.push(say('roadmap-order-unwritten', { id, machine: run.items[id].remote.host, error: failed.error }));
+    else rewritten.push(id);
+  }
+  if (rewritten.length > 0) {
+    updateRun(file, (cur) => {
+      for (const id of rewritten) if (cur.orders[id]) { delete cur.orders[id].resend; cur.orders[id].at = now; }
+      return cur;
+    }, { sleep: ctx.lockSleep });
+    // A claim of this session that is live there needs no message.
+    for (const id of rewritten) if (!(remote.facts.get(id).live && remote.facts.get(id).marker === run.items[id].marker)) actions.push(orderAction(id));
+  }
   // An order for an item on another machine is written there before its action is printed; one that cannot be written is taken back here and said (D-9 step 4).
   const unwritten = [];
+  const written = [];
   for (const id of ordered) {
-    const item = run.items[id];
-    const failed = remote.hooks.has(id) ? orderRemote(item.remote, { roadmap, id, marker: item.marker, session: item.session, wanted: packVersion(), ssh: ctx.ssh }) : null;
-    if (failed !== null) { unwritten.push({ id, machine: item.remote.host, error: failed.error }); continue; }
-    actions.push({ kind: 'order', change: id, to: item.session, message: messageFor(id), summary: `devkit: ${id} may go on` });
+    const failed = remote.hooks.has(id) ? writeOrder(id) : null;
+    if (failed !== null) { unwritten.push({ id, machine: run.items[id].remote.host, error: failed.error }); continue; }
+    if (remote.hooks.has(id)) written.push(id);
+    actions.push(orderAction(id));
   }
+  // The permission of start anyway ends with the order it started on the item's machine (D-16).
+  if (written.some((id) => run.anyway.includes(id))) updateRun(file, (cur) => { cur.anyway = cur.anyway.filter((id) => !written.includes(id)); return cur; }, { sleep: ctx.lockSleep });
   if (unwritten.length > 0) {
     updateRun(file, (cur) => {
       for (const { id } of unwritten) if (cur.orders[id]?.at === now) delete cur.orders[id];
@@ -2028,9 +2208,11 @@ function conductCmd(args, ctx) {
   }
   // 6: the wake-ups.
   let woken = [];
-  if (wakeDue(run, factsOf(run), at).length > 0) {
+  // An item ordered in this call gets no wake-up in it: the order's message is that turn's (D-14).
+  const wakesOf = (r) => wakeDue(r, factsOf(r), at).filter(({ id }) => !ordered.includes(id) && !resending.has(id));
+  if (wakesOf(run).length > 0) {
     updateRun(file, (cur) => {
-      woken = wakeDue(cur, factsOf(cur), at);
+      woken = wakesOf(cur);
       for (const { id, key } of woken) cur.wakes[id] = { at: now, key };
       return cur;
     }, { sleep: ctx.lockSleep });
@@ -2984,14 +3166,36 @@ async function testRunCmd(args, ctx) {
 }
 
 // `--start-anyway` (the owner's own message): in a conducted run, records the changes the load holds now, a `load` hold or a `load` queue entry, which the run reads as
-// ready whatever the load (D-6 rule 5); a change held later is held again, and a run that is not conducted keeps no permission.
-function recordStartAnyway(start, roadmap, ctx) {
-  updateRun(runFilePath(start, roadmap), (run) => {
-    if (!isConducted(run)) return run;
-    const byLoad = [...Object.entries(run.holds).filter(([, hold]) => hold.kind === 'load'), ...Object.entries(run.queued).filter(([, entry]) => entry.why === 'load')];
-    run.anyway = [...new Set(byLoad.map(([id]) => id))];
-    return run;
+// ready whatever the load (D-6 rule 5); a change held later is held again, and a run that is not conducted keeps no permission. The listed machines are asked for their items first
+// (item-sessions-other-machines D-16). Returns a line for each machine the permission did not reach.
+function recordStartAnyway(start, roadmap, ctx, { machines, lang, limit }) {
+  const file = runFilePath(start, roadmap);
+  const run = readRun(file);
+  if (!isConducted(run)) return [];
+  const lines = [];
+  const confirmed = [];
+  if (!run.stopping) { // a stop wins over the permission: a stopping run asks no machine
+    const facts = localFacts(start, run, ctx.env);
+    const waiting = waitingIdsOf(start, roadmap, facts);
+    const over = (id) => facts.archived.has(id) || ['archived', 'skipped'].includes(run.holds[id]?.kind);
+    const remote = run.queue.filter((id) => isChangeId(id) && run.items[id]?.remote && sessionOfItem(run, id) !== null && !over(id));
+    const list = (ids) => ids.join(',') || '-';
+    for (const [host, held] of idsByHost(run, remote)) {
+      const ordered = held.filter((id) => Object.hasOwn(run.orders, id));
+      const unordered = held.filter((id) => !Object.hasOwn(run.orders, id) && !waiting.has(id));
+      if (ordered.length + unordered.length === 0) continue;
+      const said = askListed(machines, host, 'item-anyway', (entry) => [roadmap, String(limit), String(entry.places), list(ordered), list(unordered)], 'anyway', ctx.ssh);
+      if (said.error !== undefined) lines.push(render(lang, 'roadmap-anyway-unsent', { machine: host, error: said.error, list: [...ordered, ...unordered].join(', ') }));
+      else confirmed.push(...unordered.filter((id) => said.list.includes(id)));
+    }
+  }
+  updateRun(file, (cur) => {
+    if (!isConducted(cur)) return cur;
+    const byLoad = [...Object.entries(cur.holds).filter(([, hold]) => hold.kind === 'load'), ...Object.entries(cur.queued).filter(([, entry]) => entry.why === 'load')];
+    cur.anyway = [...new Set([...byLoad.map(([id]) => id), ...confirmed])];
+    return cur;
   }, { sleep: ctx.lockSleep });
+  return lines;
 }
 
 function nextCmd(args, ctx) {
@@ -3009,12 +3213,12 @@ function nextCmd(args, ctx) {
   const start = rootOf(ctx.cwd);
   const { roadmap, round } = targetOf(opts, ctx, start);
   if (!hasRoadmapFile(start, roadmap)) return plain(render(lang, 'roadmap-none'));
-  if (opts.flag['--start-anyway']) recordStartAnyway(start, roadmap, ctx);
+  const unsent = opts.flag['--start-anyway'] ? recordStartAnyway(start, roadmap, ctx, { machines: listed.machines, lang, limit }) : [];
   const stopping = readRun(runFilePath(start, roadmap)).stopping;
   const facts = collectRoadmap(ctx.cwd, { env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, after, wheres: stopping ? 'open' : 'new', machines: listed.machines, machinesText: listed.text, ssh: ctx.ssh, retry: true, fetchBase: baseFetches(), roadmap, round });
   facts.startAnyway = Boolean(opts.flag['--start-anyway']);
   const decision = decide(start, facts, ctx);
-  return { code: 0, stdout: `${decisionText(decision)}${decisionJson(decision)}`, stderr: '' };
+  return { code: 0, stdout: `${decisionText(decision)}${unsent.map((t) => `▸ ${t}\n`).join('')}${decisionJson(decision)}`, stderr: '' };
 }
 
 // The state entry of the changes this machine holds, as `change-loop.mjs state` prints it, keyed by change id, each with its folder left out
@@ -3433,6 +3637,8 @@ export function main(argv, opts = {}) {
     if (sub === 'lost') return lostCmd(rest, ctx);
     if (sub === 'item-facts') return itemFactsCmd(rest, ctx);
     if (sub === 'item-order') return itemOrderCmd(rest, ctx);
+    if (sub === 'item-stop') return itemStopCmd(rest, ctx);
+    if (sub === 'item-anyway') return itemAnywayCmd(rest, ctx);
     if (sub === 'next') return nextCmd(rest, ctx);
     if (sub === 'status') return statusCmd(rest, ctx);
     if (sub === 'checkout') return checkoutCmd(rest, ctx);

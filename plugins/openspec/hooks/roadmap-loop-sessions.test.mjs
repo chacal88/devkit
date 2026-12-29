@@ -2858,15 +2858,15 @@ test('tick-leftover-code-removal T3 helper-next with --machines ends in the usag
   assert.equal(cmd(root, argv).code, 0);
 });
 
-// tick-leftover-code-removal T4 (AC-3). Invariant: the devkit skill passes `--machines` only to `run`, `next`, `status` and `checkout`, never to `helper-next` or `conduct`, and its part
+// tick-leftover-code-removal T4 (AC-3). Invariant: the devkit skill passes `--machines` only to `run`, `next`, `status`, `checkout` and `conduct` (item-sessions-other-machines D-17), never to `helper-next`, and its part
 // "The drive" names neither the flag nor its placeholder. Layer: the skill's text. Suite: this file.
-test('tick-leftover-code-removal T4 skill: --machines goes only to run, next, status and checkout, and The drive names none', () => {
+test('tick-leftover-code-removal T4 skill: --machines goes only to run, next, status, checkout and conduct, and The drive names none', () => {
   const md = skillMd();
   const lines = md.split('\n').filter((l) => l.includes('--machines') || l.includes('<machines>'));
   assert.ok(lines.length > 0);
   for (const line of lines) {
-    assert.match(line, /\b(run|next|status|checkout)\b/, line);
-    assert.doesNotMatch(line, /roadmap-loop\.mjs"? (helper-next|conduct)\b/, line);
+    assert.match(line, /\b(run|next|status|checkout|conduct)\b/, line);
+    assert.doesNotMatch(line, /roadmap-loop\.mjs"? helper-next\b/, line);
   }
   const drive = sectionOf(md, '\n### The drive\n', '\n### What stays\n');
   assert.doesNotMatch(drive, /--machines|<machines>/);
