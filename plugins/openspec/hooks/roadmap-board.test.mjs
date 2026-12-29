@@ -1879,6 +1879,13 @@ test('readable R-16 a project with no roadmap prints on both boards what it prin
   assert.deepEqual(board(t.main), { version: 1, roadmaps: [], invalid: [], outside: [] });
 });
 
+test('readable R-16 not moved: a change no roadmap lists, claimed by another machine, with a place held in the default run file', () => {
+  const t = awayRepo(['loose']);
+  writeRunFile(t.main, 'default', 1, { occupied: { loose: { at: AT } } });
+  const rows = board(t.main).outside;
+  assert.deepEqual(rows.map((x) => [x.id, x.machine, x.lastCommit, x.state !== null]), [['loose', null, null, true]]);
+});
+
 test('readable R-16 a project with only a named roadmap keeps the text\'s "no roadmap" reply byte for byte while the JSON board moves the line', () => {
   const [t, mine] = [OTHER, thisMachine()].map((machine) => {
     const repo = awayRepo(['bbb'], machine);

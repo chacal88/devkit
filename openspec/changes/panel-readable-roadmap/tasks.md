@@ -179,11 +179,11 @@ Test ids (B-, R-, M-, S-, P-) are those of [design.md](design.md), "The tests of
 
 The findings and the fix of each are in [design.md](design.md), "Review round 1".
 
-- [ ] 5.1 Test in `plugins/panel/hooks/panel.test.tsx`: P-1 `the pick holds over a refresh, ...` (AC-1). After the
+- [x] 5.1 Test in `plugins/panel/hooks/panel.test.tsx`: P-1 `the pick holds over a refresh, ...` (AC-1). After the
   refresh whose board has no `gamma`, a refresh with `gamma` back draws `BETA`, where the test expects `GAMMA`
   today; before that, a refresh whose board read fails keeps `GAMMA`. Its name and the block's invariant comment
   say so. Check: `claude plugin test plugins/panel` fails on this test, at the line of the roadmap's return.
-- [ ] 5.2 Tests S-9 in `plugins/panel/hooks/screens.test.tsx` (AC-7, AC-8), one per case of D-8's outside table and
+- [x] 5.2 Tests S-9 in `plugins/panel/hooks/screens.test.tsx` (AC-7, AC-8), one per case of D-8's outside table and
   words: `loose`, with `machine`, `lastCommit` and `state` null and no state read (the row the board also gives a
   change begun under the previous script), is a `line` reading its id and `em andamento` / `in progress`, tone
   `running`, unfolds to nothing with its key in `unfolded`, and keeps a state error above it; the same row with the
@@ -192,22 +192,22 @@ The findings and the fix of each are in [design.md](design.md), "Review round 1"
   existing tests that expect `› loose` or its unfolded id are edited. In `panel.test.tsx` the board of
   `AC-11 AC-14 read-only ...` gives the row `roadmap-run-preopens-sessions` a state entry, so its press stays in the sweep;
   `fixtures/board.ts` is not edited. Check: the all-null cases fail, and the other new ones pass.
-- [ ] 5.3 Tests in `panel.test.tsx`: P-6, `status roadmap alpha` on a board with no roadmap prints what
+- [x] 5.3 Tests in `panel.test.tsx`: P-6, `status roadmap alpha` on a board with no roadmap prints what
   `status roadmap` prints, `Este projeto não tem roadmap` / `This project has no roadmap` in it, in both languages; and
   `boardWith` defaults `total` to the larger of 1 and its `left`, with the two strings `Faltam 2 de 1` and
   `2 left of 1` now `Faltam 2 de 2` and `2 left of 2`. Check: of this task's edits only the P-6 test
   fails.
-- [ ] 5.4 Test R-16 in `plugins/openspec/hooks/roadmap-board.test.mjs` (AC-8), beside the rows of `not moved`:
+- [x] 5.4 Test R-16 in `plugins/openspec/hooks/roadmap-board.test.mjs` (AC-8), beside the rows of `not moved`:
   `awayRepo(['loose'])` with a run file of `default` that holds a place for `loose`; `outside` has one row, `loose`,
   with `machine` and `lastCommit` null and a state that is not null. Check: it passes with no product edit, as the
   gap is of tests: `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs`.
-- [ ] 5.5 `plugins/panel/hooks/register.tsx`: `#readOnce` clears `picked` after it stores the view, when a board was
+- [x] 5.5 `plugins/panel/hooks/register.tsx`: `#readOnce` clears `picked` after it stores the view, when a board was
   read and does not list the picked roadmap (D-7); `#statusText` answers a name with the roadmap screen when the
   board lists no roadmap. The comments that say how long a pick holds, in this file and in
   `plugins/panel/types/index.d.ts`, say it too. Check: P-1 and P-6 pass.
-- [ ] 5.6 `plugins/panel/hooks/roadmap-panel.ts#outsideRow`: the plain line of D-8 for a row with no machine, no day
+- [x] 5.6 `plugins/panel/hooks/roadmap-panel.ts#outsideRow`: the plain line of D-8 for a row with no machine, no day
   and no state, its comment with it. Check: S-9 passes, and `claude plugin test plugins/panel` passes whole.
-- [ ] 5.7 `docs/openspec-flow.md`, the paragraph on `status --board`: `left`, `title`, `about` and `openLines` per
+- [x] 5.7 `docs/openspec-flow.md`, the paragraph on `status --board`: `left`, `title`, `about` and `openLines` per
   roadmap; an `outside` row has `id`, `machine`, `phases`, `state` and `lastCommit`, and no longer "the keys of an
   `inProgress` row"; and a roadmap line another machine claims, with no place held here, is shown there on the JSON
   board and, with `openspec/roadmap.md`, by the text of `/devkit status`. `plugins/panel/README.md`: the choice is

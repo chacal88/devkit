@@ -1,7 +1,7 @@
 // devkit-panel: the read-only panels of the devkit flow (coordination-panels, ADR 0042). The main pane shows the
 // roadmap panel (panel-readable-roadmap D-8) or the change panel of one change (D-8): on open the session's branch picks it (D-6), the
 // Open press on the unfolded form of a change of this clone shows that change's panel and "› Roadmap" the roadmap panel again. The
-// roadmap panel shows one roadmap: the one a press on a choice picked, held until the pane opens again. The band (D-11) sits above the prompt
+// roadmap panel shows one roadmap: the one a press on a choice picked, held until the pane opens again or a read board drops it. The band (D-11) sits above the prompt
 // box; the second pane, opened only on a press, shows the stage detail (D-9), one document of the change shown read at its press
 // (D-20), or the help panel (D-10); a back link clears its subject itself, and a close the person raises clears it too. No link is
 // drawn. The reads of D-4: on open the session's branch; then, every read, the state of the session's change and of the change
@@ -57,7 +57,7 @@ const sessionChange = atom({ plugin: 'devkit-panel', key: 'sessionChange' } as c
 const shown = atom({ plugin: 'devkit-panel', key: 'shown' } as const, ROADMAP)
 /** The rows a press unfolded (`line:<roadmap>:<id>`, `archived:<roadmap>`, `agents`, D-5). */
 const unfolded = atom({ plugin: 'devkit-panel', key: 'unfolded' } as const, {})
-/** The roadmap a press on a choice picked (panel-readable-roadmap D-7); null until one, and again when the pane opens. */
+/** The roadmap a press on a choice picked (panel-readable-roadmap D-7); null until one, and again when the pane opens or a read board no longer lists it. */
 const picked = atom({ plugin: 'devkit-panel', key: 'picked' } as const, null)
 /** The second pane's subject (D-5, D-6): set by the press that opens it, cleared by its close. */
 const detail = atom({ plugin: 'devkit-panel', key: 'detail' } as const, null, { shape: 'panels-1' })
@@ -198,6 +198,11 @@ const readOnce = async ($: EngineInterface, lang: Lang, isOpening: boolean): Pro
         ...(isLimited ? { pausedUntil: at + PAUSE_MS } : {}),
       }
     })
+    // a board that was read without the picked roadmap drops the pick, so the roadmap's return does not bring it back (D-7)
+    if (board.value !== undefined) {
+      const names = board.value.roadmaps.map(r => r.name)
+      await update($, picked, choice => (choice !== null && names.includes(choice) ? choice : null))
+    }
   } finally {
     await update($, isReading, () => false)
   }
@@ -367,7 +372,7 @@ async function statusText($: EngineInterface, text: PanelText, lang: Lang, word?
   if (d.v.kind === 'report' && d.v.refreshedAt === undefined && !d.ctx.busy) return text.footer.notRead
   if (word === undefined || d.v.kind !== 'report') return rowsText(mainRows(d, text)).join('\n')
   const board = d.v.boards?.value
-  if (name === undefined || board === undefined) return rowsText(screenRows(d, word, text, lang)).join('\n')
+  if (name === undefined || board === undefined || board.roadmaps.length === 0) return rowsText(screenRows(d, word, text, lang)).join('\n')
   const names = board.roadmaps.map(r => r.name)
   if (!names.includes(name)) return text.status.noRoadmapCalled(name, names)
   return rowsText(screenRows({ ...d, ctx: { ...d.ctx, picked: name } }, word, text, lang)).join('\n')

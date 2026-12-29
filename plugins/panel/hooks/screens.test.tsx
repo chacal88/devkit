@@ -594,7 +594,7 @@ test('S-9 the outside block: its count, its note, and each row\'s words, in both
   expect(outsideBlock(outsideOfView())).toEqual([
     'Fora dos roadmaps · 7',
     'Changes começadas que nenhum roadmap lista: o branch existe e ainda não foi mesclado.',
-    '› loose',
+    'loose',
     '  em andamento',
     '› read',
     '  em andamento · esta máquina',
@@ -612,7 +612,7 @@ test('S-9 the outside block: its count, its note, and each row\'s words, in both
   expect(outsideBlock(outsideOfView(), EN)).toEqual([
     'Outside the roadmaps · 7',
     'Changes begun that no roadmap lists: the branch exists and is not merged yet.',
-    '› loose',
+    'loose',
     '  in progress',
     '› read',
     '  in progress · this machine',
@@ -639,10 +639,9 @@ test('S-9 a row of this clone that waits for the owner reads so, a far one has n
 test('S-9 a press on a row of this clone unfolds its stage, id and, with a state, Open', () => {
   const v = outsideOfView([rm('default')], { read: stateOf('read', { stageTitle: 'Implementação' }) })
   const ctx = { ...DAY_CTX, unfolded: { 'outside:read': true, 'outside:loose': true } }
-  expect(outsideBlock(v, PT_BR, ctx).slice(2, 9)).toEqual([
-    '⌄ loose',
+  expect(outsideBlock(v, PT_BR, ctx).slice(2, 8)).toEqual([
+    'loose',
     '  em andamento',
-    '  id: loose',
     '⌄ read',
     '  em andamento · esta máquina',
     '  Etapa: Implementação · 10 de 15 etapas feitas',
@@ -650,6 +649,42 @@ test('S-9 a press on a row of this clone unfolds its stage, id and, with a state
   ])
   expect(rowOf(v, 'outside:read:open', ctx)).toMatchObject({ label: '› Abrir a change', press: { key: 'change:read', action: { kind: 'change', id: 'read' } } })
   expect(rowOf(v, 'outside:loose:open', ctx)).toBeUndefined()
+})
+
+/** The outside block's rows of one change `loose` of the board, with no machine and no day. */
+const LOOSE = (row: Record<string, unknown> = {}): unknown => ({ id: 'loose', machine: null, state: null, lastCommit: null, ...row })
+const looseView = (row: unknown, states: Record<string, StateEntry> = {}, extra: Partial<PanelsView> = {}): PanelsView =>
+  viewOf(boardWithOutside([rm('default')], [row]), states, extra)
+const LOOSE_OPEN: RoadmapCtx = { ...DAY_CTX, unfolded: { 'outside:loose': true } }
+const LOOSE_ERROR: Partial<PanelsView> = { errors: { states: { loose: { kind: 'failed', line: 'boom' } } } }
+
+for (const [text, words, error] of [
+  [PT_BR, 'em andamento', 'Não foi possível ler o estado de loose: boom'],
+  [EN, 'in progress', 'Could not read the state of loose: boom'],
+] as const) {
+  test(`S-9 a row with no machine, no day and no state is a plain line that unfolds to nothing, its state error above it, reading ${words}`, () => {
+    const v = looseView(LOOSE(), {}, LOOSE_ERROR)
+    expect(rowOf(v, 'outside:loose', LOOSE_OPEN, text)).toEqual({ kind: 'line', key: 'outside:loose', text: 'loose', sub: words, tone: 'running' })
+    expect(outsideBlock(v, text, LOOSE_OPEN).slice(2)).toEqual([error, 'loose', `  ${words}`])
+  })
+
+  test(`S-9 a row with a state whose own read failed is a press reading ${words}, with the error above and no Open`, () => {
+    const v = looseView(LOOSE({ state: { change: 'loose', state: 'running' } }), {}, LOOSE_ERROR)
+    expect(rowOf(v, 'outside:loose', LOOSE_OPEN, text)).toMatchObject({ kind: 'press', label: '⌄ loose', state: { text: words, tone: 'running' } })
+    expect(outsideBlock(v, text, LOOSE_OPEN).slice(2)).toEqual([error, '⌄ loose', `  ${words}`, '  id: loose'])
+    expect(rowOf(v, 'outside:loose:open', LOOSE_OPEN, text)).toBeUndefined()
+  })
+}
+
+test('S-9 the same row with the pane\'s own read is a press with Open', () => {
+  const v = looseView(LOOSE(), { loose: stateOf('loose') })
+  expect(rowOf(v, 'outside:loose', LOOSE_OPEN)).toMatchObject({ kind: 'press', label: '⌄ loose' })
+  expect(rowOf(v, 'outside:loose:open', LOOSE_OPEN)).toMatchObject({ press: { key: 'change:loose', action: { kind: 'change', id: 'loose' } } })
+})
+
+test('S-9 a blocked row of this clone reads as one that waits for the owner, tinted', () => {
+  const v = looseView(LOOSE(), { loose: stateOf('loose', { state: 'blocked' }) })
+  expect(rowOf(v, 'outside:loose', DAY_CTX)).toMatchObject({ kind: 'press', state: { text: 'espera você', tone: 'owner' }, tint: true })
 })
 
 test('S-9 the block is the same under each selected roadmap, and not drawn with no outside row', () => {

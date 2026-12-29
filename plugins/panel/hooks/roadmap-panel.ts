@@ -189,7 +189,8 @@ const dayLabel = (day: string | null, now: number, text: PanelText): string | un
 
 /**
  * One row no roadmap lists. With a machine or a day it is a branch that is not merged, with no press (nothing of it is checked out
- * here); else it is a change of this clone, a press that unfolds its stage, id and Open.
+ * here). With neither, a state (the board's or the pane's own) tells a change of this clone, a press that unfolds its stage, id and
+ * Open; with no state either, nothing says where it is, so it is a plain line in progress, with no press (D-8).
  */
 const outsideRow = (row: PanelsOutside, v: PanelsView, states: Readonly<Record<string, StateEntry>>, text: PanelText, ctx: RoadmapCtx): Row[] => {
   const t = text.roadmap
@@ -200,6 +201,7 @@ const outsideRow = (row: PanelsOutside, v: PanelsView, states: Readonly<Record<s
     return [{ kind: 'line', key, text: row.id, sub, tone: 'quiet' }]
   }
   const state = states[row.id]
+  if (row.state === null && state === undefined) return [...errorRows(v, row.id, key, text), { kind: 'line', key, text: row.id, sub: t.working, tone: 'running' }]
   const said: { text: string; tone: Tone } =
     state?.state === 'archived'
       ? { text: t.archivedState, tone: 'quiet' }

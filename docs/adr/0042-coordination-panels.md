@@ -15,7 +15,7 @@
 
 ## Context
 
-Note (panel-readable-roadmap, 2026-12-28): decision 1, the roadmap panel draws no dots and no who acts, and what it draws of a state still comes from that entry alone; decision 2, the board also prints the count of unticked lines, the names and the open lines' texts, and a roadmap line another machine claims is shown there although this clone holds a worktree of it.
+Note (panel-readable-roadmap, 2026-12-28): decision 1, the roadmap panel draws no dots and no who-acts label, keeps its mark on a line that waits for the owner, and what it draws of a state still comes from that entry alone; decision 2, the board also prints the count of unticked lines, the names and the open lines' texts, and a roadmap line another machine claims is shown there although this clone holds a worktree of it.
 
 Note (coordination-cleanup, 2026-12-05): the old pane's files, fixtures and dead members that the
 Consequences left to round 24 are removed, and the pack's description says read-only panels (ADR

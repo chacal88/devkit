@@ -155,7 +155,7 @@ declare module 'claude-code' {
       unfolded: Record<string, boolean>
       /** The owner button whose text sits in the prompt box (design D10). */
       filled: { key: string; text: string } | null
-      /** The roadmap the person picked by a press (panel-readable-roadmap D-7); null until then and again when the pane opens. */
+      /** The roadmap the person picked by a press (panel-readable-roadmap D-7); null until then and again when the pane opens or a read board no longer lists it. */
       picked: string | null
       /** The second pane's subject (coordination-panels D-5, D-6): the stage detail or the help panel; null while it is closed. */
       detail: Shaped<PanelsDetail | null>
