@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=8 commit=2e8581419c0633451c7f736aaf328463dd786807 -->
+<!-- devkit-stage design result=passed attempt=9 commit=d56dcbbe052f49a617241e4b1645441f45a73ca6 -->
 # Design
 
 Change: `item-sessions-other-machines` · Date: 2026-12-21 · Owner: the project owner · PRD / tech
@@ -12,7 +12,8 @@ spec: n/a ([proposal.md](proposal.md), [requirements.md](requirements.md), the s
 ([its record](../../../docs/adr/item-sessions-other-machines-remote-controls.md))). Plan base: `da931a55`
 on `main` `c634d7a0` (train 155); revised for the second record on the branch at `b2771f0f`, with
 `origin/main` `116aa349` (train 157) merged; revised on 2026-12-28 at `8c1bb365` for review round 1 and
-the third record (D-13 to D-19, phase 5). Every function below is named by `file#function`; line
+the third record (D-13 to D-19, phase 5); revised on 2026-12-29 at `d56dcbbe`, whose fixes changed what D-9
+step 4, D-10 and D-16 say. Every function below is named by `file#function`; line
 numbers are not used.
 
 ## Context
@@ -58,14 +59,15 @@ amendment says.
 
 ### The third record's scope and its side
 
-ADR [item-sessions-other-machines-remote-controls] (`Status: proposed`) decision 1 reads: "**Exactly
+ADR [item-sessions-other-machines-remote-controls] (accepted by the owner on 2026-12-29; its text keeps the
+word "proposed" beside its decisions) decision 1 reads: "**Exactly
 three things are written on another machine by the probe** (proposed), each into the run file of that
 machine's clone for the same roadmap, under that file's lock": an item's order, the stop flag and the
 start-anyway permission. "Each goes only to a machine of the `machines` setting." This plan is on that
 side: D-15 and D-16 add the second and the third write, D-17 checks the setting before every one of
 them, and nothing else is written there. Its decision 2 (no answer, gate decision or train dispatch by
-the probe) keeps E-1 out. The owner has accepted its decision 5 only (question 3); decisions 1 to 4
-and 6, and this revision, wait for the owner's plan approval.
+the probe) keeps E-1 out. The owner accepted its decision 5 on 2026-12-28 (question 3) and the
+whole record on 2026-12-29.
 
 ### The newest ADR of each edited command, and the runs that still reach it
 
@@ -294,8 +296,10 @@ Each turn of `conductCmd`, after the sweep and the train step and before the ord
 3. The orders are recorded in this clone's run file, as today, before anything is printed.
 4. For each ordered remote id, `orderRemote(entry, ...)` (one function, `askMachine(entry,
    'item-order', ...)`) writes the order there. Only on its success is the `order` action printed, with
-   `itemMessageOf({ ..., hooks, remote: true })`. On a failure the order is removed from this clone's
-   run file under its lock and `roadmap-order-unwritten` is said; the next turn tries again.
+   `itemMessageOf({ ..., hooks, remote: true })`. On a failure `roadmap-order-unwritten` is said and this
+   clone's run file, under its lock, goes back to what it held for the item: no order when the write was
+   its first, the earlier order when it was a redo (r5), so a stop still reaches that machine (D-15). The
+   next turn tries again.
 5. A remote wake is printed with the same message builder and recorded in `wakes` as a local one.
 
 Who wakes what: nothing polls and nothing is scheduled (ADR 0054 decision 7, ADR 0006 decision 3).
@@ -308,7 +312,8 @@ file before the message is sent, so a lost message loses no order (ADR 0054 deci
 
 ### D-10 `run-file.mjs#orderReady` and `#wakeDue` for a remote id
 
-One helper, `remoteOf(facts, id)`, gives `undefined` (a local id: today's rules, unchanged), `null` (a
+One helper, `remoteOf(facts, id)`, gives `undefined` (a local id: today's rules, but for the one
+case of `wakeDue` stated below), `null` (a
 silent host) or the facts of D-9. For a remote id:
 
 - `orderReady`: no order when null (r1); the load rule reads `far.load < facts.limit` or start anyway,
@@ -337,6 +342,13 @@ adds T-42 to T-48): `remote-items AC-7
 orderReady: r3 counts the item's own order not taken up as free (places 1)`, `remote-items AC-3
 wakeDue: a remote id is woken by the far wake key while this clone's order claimedAt is null` and
 `remote-items AC-4 conduct: an answer with a non-numeric load or places is a silent machine`.
+
+**The one change for a local id.** Today `wakeDue` skips an id whose order is not taken up, since the
+order's own message is that turn's. That skip is lifted when all three hold: no run was typed in that
+clone (the file's `session` is null, so another machine's orders wrote it), the id has a `load` hold, and
+it is in the file's `anyway`. The order's message was spent on the turn the load held, so without this an
+item that never claimed there would stay held after the owner's start anyway (D-16). In a run typed in
+that clone, or with no start anyway, the skip stays.
 
 Step 7 of `conduct` (the line `roadmap-held-unordered`) keeps reading only this machine's load: it
 names no remote item (accepted, R-8).
@@ -474,7 +486,8 @@ ids that load holds at that moment and answers `{ version: 1, anyway: [...] }`:
 - an ordered id: it has a `load` hold or a `queued` entry of `load` there, the rule
   `#recordStartAnyway` applies here;
 - an unordered id: that machine's load is at or above the limit, and a place is left for it: `<places>`
-  less `taken` there less the ordered ids just named, the unordered ids taken in the order given (the
+  less `taken` there less the ordered ids just named that `taken` does not already count (one with a live
+  claim or a pending order there is in it, and comes off once), the unordered ids taken in the order given (the
   queue's). Any live claim or pending order that file holds for an unordered id is its own share and
   counts as free for it: the run has given its current session no order, so what is there is an old
   session's, which the order's write replaces (D-7, D-14). The verb needs no marker for this. One with no place left is held for a place, as
@@ -483,8 +496,8 @@ ids that load holds at that moment and answers `{ version: 1, anyway: [...] }`:
 `#recordStartAnyway` names, per listed host, the run's remote items with a live session that are not over:
 those with an order here as ordered, those with none and no unarchived `after:` as unordered. It sets this
 clone's `anyway` to the local ids of today's rule and the unordered ids each machine confirmed. Then an
-ordered item is woken by the next `conduct`, because that machine's `wakeDue` reads its own `anyway`; an
-unordered one is ordered by r2, and `conduct` takes its id out of this clone's `anyway` once its order is
+ordered item is woken by the next `conduct`, because that machine's `wakeDue` reads its own `anyway`, also
+when it never claimed there (D-10); an unordered one is ordered by r2, and `conduct` takes its id out of this clone's `anyway` once its order is
 written there, so the permission starts nothing later. A machine that fails gives
 `roadmap-anyway-unsent`, printed by `next` as a plain `▸ ` line before its JSON; its items are in no
 `anyway`. The other refusals of D-7 (`invalid-argument`) hold for both verbs.
@@ -597,7 +610,7 @@ tasks are done. Each test states its invariant, its layer and its suite in its c
 | T-21 | `AC-3 item-order: a run typed there and not ended refuses the write and leaves the file as it was` | `ran` | AC-3 |
 | T-22 | `AC-7 item-facts: load, taken and the wake key read that clone's own file and facts` | a hold ready there gives a key; none gives null | AC-7 |
 | T-23 | `AC-3 conduct: a ready remote item's order is in that clone's run file when its order is printed, and this clone records it first` | the ssh spy reads this clone's file at the `item-order` call | AC-3 |
-| T-24 | `AC-3 conduct: a write that fails prints no order, keeps no order here and says why, and a local item is still ordered` | probe failure | AC-3 |
+| T-24 | `AC-3 conduct: a write that fails prints no order, keeps no order here and says why, and a local item is still ordered` | probe failure of the item's first order (a redo's is T-69) | AC-3 |
 | T-25 | `AC-7 conduct: loaded here and free there orders the remote item; loaded there, or no place there, does not; start anyway does` | four variants, each asserted | AC-7 |
 | T-26 | `AC-7 conduct: a remote order takes no place of this machine` | local item with one place still ordered | AC-7 |
 | T-27 | `AC-4 conduct: a silent machine gives one line, and its items no order and no wake on that turn` | silent host | AC-4 |
@@ -606,7 +619,7 @@ tasks are done. Each test states its invariant, its layer and its suite in its c
 | T-30 | `AC-6 conduct: the waiting and the done renames of a remote item name its host` | both titles | AC-6 |
 | T-31 | `AC-9 conduct: with no remote item, or no machines setting, no machine is asked` | ssh spy empty | AC-9 |
 | T-32 | `AC-7 orderReady: r1 to r5, each with its negative` | one assertion per rule | AC-7 |
-| T-33 | `AC-3 wakeDue: w1 to w3, each with its negative, and a local id's rule unchanged` | | AC-3 |
+| T-33 | `AC-3 wakeDue: w1 to w3, each with its negative, and a local id's rule unchanged` | a run typed here; the one change of D-10 is asserted in `remote-items AC-3 wakeDue: a remote id is woken by the far wake key while this clone's order claimedAt is null`: woken in a file with no typed run, not in a typed run nor with no start anyway | AC-3 |
 | T-34 | `AC-2 readRun: an item keeps a whole remote, and an item whose remote is not whole is dropped` | three broken shapes | AC-2 |
 | T-35 | `AC-1 board: a remote item reads has a session on its host, or none with the command; a local item's rows are as before` | both keys, both languages | AC-1 |
 | T-36 | `AC-2 messages: the new keys in en as D-5 states, pt-BR present and different, and roadmap-no-session-elsewhere gone from both` | | AC-2 |
@@ -634,25 +647,27 @@ so.
 | T-52 | `AC-1 board: a remote item with no folder here, claimed or only placed, names its machine while the run stops, keeps queue.after while it waits, and keeps its block and group` | stopping; an item that waits for its `after:` while the run stops reads `queue.after` (the wait wins); a lost record in a stopping run reads `running.item-no-session-on` (lost wins); a claimed row with the machine's stage, a folder brought here, a local item's rows; each asserted, both languages | AC-1 |
 | T-53 | `AC-8 conduct: with one place there, a restarted item is ordered over its old live claim, and not when another item holds the place` | places 1 with the old claim: ordered; places 1 with another's claim, alone and beside the old one: not ordered | AC-8 |
 | T-54 | `AC-3 conduct: a restarted item gets its order and no wake, its old claim stale or released` | `actions` in full, both states of the claim | AC-3 |
-| T-55 | `AC-3 run and conduct: a named roadmap and a load limit of 70 reach the machine` | the argv of `item-facts` and `item-order` in full; the order in that clone's file of `alpha`, none in the default one; a load of 75 there holds at 70 and orders at 80 | AC-3, AC-7 |
+| T-55 | `AC-3 run and conduct: a named roadmap and a load limit of 70 reach the machine` | the argv of `item-facts` and `item-order` in full; the order in that clone's file of `alpha`, none in the default one; a load of 75 there holds at 70 and orders at 80; the argv of `item-anyway` and `item-stop` in full | AC-3, AC-7 |
 | T-56 | `AC-11 stop: a live claim there keeps the run stopping, and the first conduct after its release ends it` | that file `stopping`; end null, then `stopped`; a local live claim beside a machine with none keeps it too | AC-11 |
 | T-57 | `AC-11 stop: with nothing live there the end is recorded at once, and an order not taken up there is not claimed` | that file `stopping`; `item-turn --remote` there claims nothing | AC-11 |
 | T-58 | `AC-11 stop: a silent machine, a run typed there, another pack and a machine off the setting are each named, and conduct sends the flag again` | four variants, each with its line, the run stopping, that file unchanged; the silent one answers on the next `conduct`, which ends the run | AC-11 |
-| T-59 | `AC-11 stop: a machine with only archived or unordered items is not asked, and a run with no remote item stops as before` | the ssh spy empty, each asserted | AC-11, AC-9 |
+| T-59 | `AC-11 stop: a machine with only archived or unordered items is not asked, and a run with no remote item stops as before` | the ssh spy empty, each asserted; an item archived on `origin` only is over too | AC-11, AC-9 |
 | T-60 | `AC-11 item-stop: each row of D-15's table, and an invalid id or roadmap refused` | bytes unchanged where it writes nothing | AC-11 |
 | T-61 | `AC-11 conduct: typed again after a stop, a kept item's order is written again, the flag goes and its session gets one message` | that file stopping, then ended; a live claim there: written, no message; silent: mark kept, then sent; no mark: nothing written; stopped, then typed again with the session closed and `far` silent: marked lost, no mark, and with `far` back the next `conduct` writes and sends nothing (lost wins); a marked item then lost, archived or off the setting: nothing written or sent, each asserted | AC-11 |
-| T-62 | `AC-12 start anyway: an ordered item its machine's load holds goes on, one held for a place does not` | that file's `anyway`; the next `conduct` wakes the first only; `item-turn` there claims | AC-12 |
-| T-63 | `AC-12 start anyway: a ready item not yet ordered is ordered over the load once, and one that waits for its after is not named` | that file's `anyway`; the id leaves this clone's `anyway` with the order; a later item stays held; two unordered items and one place there: only the first in the queue is named; the owner's stop after the permission, and start anyway on a stopping run: no order, no wake, and no machine asked for the second (the stop wins); a train ready: the train action, no order, and the order on a later call (the train wins) | AC-12 |
+| T-62 | `AC-12 start anyway: an ordered item its machine's load holds goes on, one held for a place does not` | that file's `anyway`; the next `conduct` wakes the first only; `item-turn` there claims; an ordered item that never claimed there is woken and claims too | AC-12 |
+| T-63 | `AC-12 start anyway: a ready item not yet ordered is ordered over the load once, and one that waits for its after is not named` | that file's `anyway`; the id leaves this clone's `anyway` with the order; a later item stays held; two unordered items and one place there: only the first in the queue is named; the owner's stop after the permission, and start anyway on a stopping run: no order, no wake, and no machine asked for the second (the stop wins); an item whose `after:` is archived on `origin` only is named; a train ready: the train action, no order, and the order on a later call (the train wins) | AC-12 |
 | T-64 | `AC-12 start anyway: a silent machine, a run typed there and a machine off the setting are named, and nothing is kept` | three variants; no `anyway` here or there; the next `conduct` starts nothing | AC-12 |
-| T-65 | `AC-12 item-anyway: only the ids that load holds, replacing the list, over an ended file too` | ordered and unordered lists, `-`, load below the limit gives none, no place left gives none, an ordered id taking the place first, one place there held by a restarted unordered item's own old live claim, or by its old pending order: the item is named, and with the place held by another item's claim it is not, invalid arguments refused | AC-12 |
-| T-66 | `AC-2 conduct: a machine off the setting is not asked and is named once, and a changed entry is used` | no setting, another host, a new folder and places; a malformed setting writes nothing | AC-2, AC-9 |
+| T-65 | `AC-12 item-anyway: only the ids that load holds, replacing the list, over an ended file too` | ordered and unordered lists, `-`, load below the limit gives none, no place left gives none, an ordered id taking the place first, an ordered id already counted there as a pending order or as a live claim taken off once (two places: the unordered id is named too, each asserted), one place there held by a restarted unordered item's own old live claim, or by its old pending order: the item is named, and with the place held by another item's claim it is not, invalid arguments refused | AC-12 |
+| T-66 | `AC-2 conduct: a machine off the setting is not asked and is named once, and a changed entry is used` | no setting, another host, a new folder and places; a malformed setting writes nothing; the line in full, with its items | AC-2, AC-9 |
 | T-67 | `AC-8 run: a closed session whose machine cannot take a new one is marked lost, and conduct sends it nothing` | order and `remote` kept; the board says none; a kept live session is not marked | AC-8 |
 | T-68 | `AC-1 run and conduct: two listed machines are each asked once, each order is in its own file, and a silent one holds only its items` | hosts `far` and `near` | AC-1, AC-4 |
-| T-69 | `AC-4 conduct: an order answer that does not confirm the item is an unwritten order` | exit 0 with no `ordered` | AC-4 |
+| T-69 | `AC-4 conduct: an order answer that does not confirm the item is an unwritten order` | exit 0 with no `ordered`: a first order is not kept; a redo keeps the earlier order, and a later stop reaches that machine, each asserted | AC-4, AC-3, AC-11 |
 | T-70 | `AC-4 probe: an installed loop that crashes is a failure of that verb, read as a silent machine` | `<verb> failed in <folder>`, no `code`; for each of the four verbs | AC-4 |
 
 T-59 pins behaviour that stays. T-55, T-68, T-69 and T-70 cover behaviour the reviewers found untested, not wrong; read against the code,
-not run, they should pass before the code of phase 5 except where they name a new verb (T-70).
+not run, they should pass before the code of phase 5 except where they name a new verb (T-70). The cases commit `d56dcbbe` added to
+T-55, T-59, T-62, T-63, T-65, T-66, T-69 and the `wakeDue` test T-33 names came with its fixes, inside
+tests that were there: the file still holds 73.
 
 Tests of the change edited in phase 5: T-21's ended case also asserts `isConducted` and `places`; T-22's
 whole-object assertion on `items.e` gains `live: false` and `counted: true` (D-14); T-35 and
@@ -692,7 +707,7 @@ Search done for these tables: `grep -rn` over `plugins/` and `scripts/` for `els
 |---|---|---|
 | AC-1 | a claim names a listed host / the run's record / a placed record / a folder here wins / the run's record over a placed record | T-2 (each asserted), T-1, T-6, T-45 (a placed record and a folder here, through `run`), T-48 |
 | AC-2 | unlisted host / no machine named / host left the setting / typed again / left between turns | T-3, T-4, T-8 (both asserted), T-14, T-44, T-66 |
-| AC-3 | order written before the message / write fails / run typed there / first turn / wake | T-23, T-24, T-21 and T-47, T-16, T-28; over an ended run T-49, a repeat T-51, no wake beside it T-54, a named roadmap T-55 |
+| AC-3 | order written before the message / write fails / run typed there / first turn / wake | T-23, T-24 (a first order) and T-69 (a redo), T-21 and T-47, T-16, T-28; over an ended run T-49, a repeat T-51, no wake beside it T-54, a named roadmap T-55 |
 | AC-4 | host refuses / machine silent / pack missing / pack other version | T-10, T-9 (three asserted), T-19, T-27; two machines T-68, an unconfirmed order T-69, a crash there T-70 |
 | AC-5 | prompt / order message / wake message | T-11, T-23, T-28 |
 | AC-6 | start title / started record / waiting rename / done rename / board rows | T-12, T-30, T-35, T-46 and T-52 |
@@ -712,7 +727,7 @@ them is not proved by any row; the next section names those host calls.
 
 The first plan held a real run, task group 3, with the cases R-A to R-K below, before the first review
 round (ADR [item-sessions-other-machines] decision 10). ADR [item-sessions-other-machines-remote-proof],
-which the owner accepted in the plan approval of 2026-12-28 (`approval.md`), amends that decision, on the owner's words `Caminho curto`, typed on 2026-12-24 in another
+which the owner accepted on 2026-12-28 (the record's `Accepted by` line), amends that decision, on the owner's words `Caminho curto`, typed on 2026-12-24 in another
 session and relayed to this one. Its decision 1 reads: "**No real run inside this change.** Decision 10
 of ADR [item-sessions-other-machines] is replaced by this one: the change goes to its first review round
 with the proof of its tests, on the fake host and the fake probe, and with no real run at all: none of
@@ -760,7 +775,7 @@ first record's decision 5).
 | R-N | the owner's stop with `H` silent | `run stop`, `conduct`: T-58 | H-5 |
 
 R-L to R-N are the two writes of D-15 and D-16, unproven on a real machine under the same exception, as
-decision 6 of ADR [item-sessions-other-machines-remote-controls] proposes; task 7.15 adds them to the line
+decision 6 of ADR [item-sessions-other-machines-remote-controls] says; task 7.15 adds them to the line
 `item-sessions-other-machines-live-proof`, and the pull request body names them.
 
 The rows R-A to R-K were checked against the tests' names and bodies in `roadmap-loop-remote-items.test.mjs` and
@@ -885,7 +900,7 @@ whole change is 29, 41 and 59 h. The waits of its last runs are known: the evide
 
 - R-11 A machine that stays silent keeps a stopped run stopping (MEDIUM × LOW) → accepted by the third
   record's Consequences; the line names it and what to type, and `/devkit roadmap` typed again goes on.
-- R-12 An order whose write arrived but whose answer was lost is taken back here (D-9 step 4), so a stop
+- R-12 A first order whose write arrived but whose answer was lost is taken back here (D-9 step 4), so a stop
   typed before the next `conduct` does not count it (LOW × LOW) → accepted; no message was sent for it, so
   no session was told to take it up.
 - R-13 The typed stop waits up to 20 s for each silent machine (MEDIUM × LOW) → accepted by the same
@@ -915,14 +930,14 @@ whole change is 29, 41 and 59 h. The waits of its last runs are known: the evide
 
 **Dependencies.** ADR [item-sessions-other-machines] (accepted by the owner on 2026-12-21) and ADR
 [item-sessions-other-machines-remote-proof] (accepted by the owner in the approval of 2026-12-28), ADR
-[item-sessions-other-machines-remote-controls] (proposed; only its decision 5 accepted), ADR 0054 and ADR 0059 as accepted,
+[item-sessions-other-machines-remote-controls] (accepted by the owner on 2026-12-29), ADR 0054 and ADR 0059 as accepted,
 `tick-leftover-code-removal` (archived). No change under way. The live proof depends on the roadmap line
 `item-sessions-other-machines-live-proof`, after this change.
 
 ## Escalations
 
 Two gaps the requirements and the first record leave, carried by [proposal.md](proposal.md) as questions 3
-and 4. The owner answered yes to both on 2026-12-28 (`approval.md`), so each stays a limit of this version
+and 4. The owner answered yes to both on 2026-12-28 (the second record's `Accepted by` line), so each stays a limit of this version
 with its roadmap line (`remote-item-gates-relay`, `remote-item-placement-at-run`). The plan does not widen
 to them.
 

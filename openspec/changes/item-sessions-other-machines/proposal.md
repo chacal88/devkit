@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=6 commit=8c1bb3653200e741b41f81ac2231a6b12276e67a -->
+<!-- devkit-stage proposal result=passed attempt=7 commit=d56dcbbe052f49a617241e4b1645441f45a73ca6 -->
 # Proposal
 
 Change: `item-sessions-other-machines` · Script: `devkit` · Date: 2026-12-21 · Owner: the project
@@ -9,8 +9,8 @@ ADR [item-sessions-other-machines-remote-proof]
 ADR [item-sessions-other-machines-remote-controls]
 ([its record](../../../docs/adr/item-sessions-other-machines-remote-controls.md)), [design.md](design.md),
 [tasks.md](tasks.md), [release.md](release.md)). Revised on 2026-12-24 for the second record, on the
-branch at `b2771f0f` (`origin/main` merged), and on 2026-12-28 for review round 1 and the third record,
-at `8c1bb365`.
+branch at `b2771f0f` (`origin/main` merged), on 2026-12-28 for review round 1 and the third record, at
+`8c1bb365`, and on 2026-12-29 to match the fixes of `d56dcbbe`.
 
 ## Why
 
@@ -21,13 +21,13 @@ session on its own machine, through the run's own `machines` setting.
 
 ## Open questions for the owner
 
-Questions 1 to 4 are answered. The owner accepted ADR [item-sessions-other-machines] on 2026-12-21
-(`Aprovo o plano e aceito o ADR`) and, on 2026-12-28, approved the plan as it then stood
-(`approval.md`: `Aprovo o plano revisado, aceito o ADR da prova só com testes e sim para as perguntas 3 e
-4`). **This revision is not approved.** It follows review round 1 and ADR
-[item-sessions-other-machines-remote-controls], which is `proposed`: the owner has accepted its decision 5
-(question 3) and nothing else in it. Only the owner's own typed words in this change's session approve
-them.
+Questions 1 to 5 are answered. The owner accepted ADR [item-sessions-other-machines] on 2026-12-21
+(`Aprovo o plano e aceito o ADR`), approved the plan as it stood on 2026-12-28 (`Aprovo o plano revisado,
+aceito o ADR da prova só com testes e sim para as perguntas 3 e 4`) and, on 2026-12-29, approved the plan
+of the round 1 fixes and accepted ADR [item-sessions-other-machines-remote-controls] (`approval.md`:
+`Aprovo o plano da correção e aceito o ADR do stop e start anyway remotos`). That approval does not cover
+the edits made after it to match the fixes of `d56dcbbe` ([design.md](design.md) D-9 step 4, D-10 and D-16,
+and the delta's requirement on a write that fails): only the owner's own typed words approve those.
 
 1. **Is the typed `/devkit roadmap` the go-ahead for starting an item's session on a listed machine?**
    The same typed turn would start, through the host's SSH target, a session on a machine of the
@@ -68,11 +68,12 @@ them.
    placing new items on listed machines at `run` would reverse ADR 0044 decision 10's "never places
    one". Recommendation: **yes**, only already placed or claimed items; placement stays a later line.
    **Answered yes** by the owner on 2026-12-28; the line is `remote-item-placement-at-run`.
-5. **Do the run's stop and start anyway reach a listed machine through the probe?** Open, for the
-   approval of this revision. Recommendation: **yes**, as decisions 1 to 4 of the third record say: two
+5. **Do the run's stop and start anyway reach a listed machine through the probe?** Recommendation:
+   **yes**, as decisions 1 to 4 of the third record say: two
    more writes there, only on the owner's own typed message, never an answer or a gate decision. A machine
    that cannot be told to stop is named and keeps the run stopping. Both writes ship with no real run, as
-   its decision 6 proposes, and the live-proof line gains their cases.
+   its decision 6 says, and the live-proof line gains their cases.
+   **Answered yes** by the owner on 2026-12-29, by accepting the third record.
 
 Attribution: the ten grill answers of `requirements.md` were given as "Accept all ten", a reply in this
 session to the wrap-up question whose typist the session cannot prove, and by the coordinator on the
@@ -88,7 +89,7 @@ relayed to this one.
   it under `items.<id>.remote`. A local item's action is unchanged.
 - `conduct` orders and wakes a remote item by that machine's places, load and run file, read once per
   turn through the machine probe; the order and marker are written there before the message, and a
-  failed write prints no order. A remote item started again gets a new order there.
+  failed write prints no order and leaves this clone's record as it was before it. A remote item started again gets a new order there.
 - The probe gains one read verb and one write verb; the board names a remote item's machine; the flow
   doc, the devkit skill and the plugin README say so. Detail: [design.md](design.md) D-1 to D-12.
 - The owner's stop and start anyway reach the listed machines: the probe gains two more write verbs. The
@@ -118,7 +119,7 @@ relayed to this one.
 
 - AC-1 `remote-item-gets-start`: with a `machines` list naming host `H` and an item placed on `H`, `run` prints a `start-session` action for that item with `target` `ssh` and `host` `H`, and the item is no longer in `noSession`.
 - AC-2 `unlisted-machine-stays-without`: an item claimed by a machine that is not in the list, or whose claim names none, is still in `noSession` and the printed line names the reason.
-- AC-3 `order-before-message`: the order and the marker of a remote item are written into the remote clone's run file through the machine probe before the order message is sent; a probe write that fails sends no message, keeps no order here, and the reply names the item, the machine and the reason.
+- AC-3 `order-before-message`: the order and the marker of a remote item are written into the remote clone's run file through the machine probe before the order message is sent; a probe write that fails sends no message, keeps no new order here, and the reply names the item, the machine and the reason.
 - AC-4 `refusal-keeps-run`: a remote start the host refuses, an unreachable machine and a missing or different pack each list the item as without a session with their own reason and never stop the run or the other items.
 - AC-5 `remote-prompt-hooks`: the remote item's prompt names the hooks folder the machine's probe reports, not this machine's.
 - AC-6 `remote-title`: the waiting title of a remote item names the remote machine.
@@ -172,14 +173,14 @@ decision 1). The roadmap line `item-sessions-other-machines-live-proof` is in
 ADR [item-sessions-other-machines] (accepted 2026-12-21; supersedes ADR 0054 decision 8; amends ADR 0044
 decision 10, ADR 0020 decision 4 and ADR 0059 decision 5), ADR [item-sessions-other-machines-remote-proof]
 (accepted 2026-12-28; amends decision 10 of the first record, its open question 2, its alternative row "Proof by
-the fake host only, the real run a later line" and the two mitigations citing decision 10), ADR [item-sessions-other-machines-remote-controls] (proposed, its
-decision 5 accepted), ADR 0039 decision 4, ADR 0010's Note of 2026-11-21, ADR 0013 decision 4, ADR 0054
+the fake host only, the real run a later line" and the two mitigations citing decision 10), ADR [item-sessions-other-machines-remote-controls]
+(accepted 2026-12-29), ADR 0039 decision 4, ADR 0010's Note of 2026-11-21, ADR 0013 decision 4, ADR 0054
 decisions 1 to 7 and 9, ADR 0044
 decision 7, ADR 0020 decisions 1 to 3, ADR 0059 decisions 4, 5 and 10, ADR 0034 decision 3 (the
 number at the merge), ADR 0036 and ADR 0037 decision 5 (the gates).
 
 ## Open decisions inherited
 
-Question 5: decisions 1 to 4 and 6 of ADR [item-sessions-other-machines-remote-controls].
+None: question 5 was the last one open.
 No other change under way touches the requirements this
 delta modifies (searched in `openspec/changes/*/specs/` at the base).

@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=6 commit=2e8581419c0633451c7f736aaf328463dd786807 -->
+<!-- devkit-stage specs result=passed attempt=7 commit=d56dcbbe052f49a617241e4b1645441f45a73ca6 -->
 # Spec Delta
 
 ## RENAMED Requirements
@@ -423,15 +423,20 @@ turn SHALL write nothing and claim nothing.
 When a remote item is ready, the run's session SHALL record its order in this clone's run file, then
 write the order and the item's marker into the run file of that machine's clone through the probe, and
 only after that write succeeded SHALL print the order's message. A write that fails SHALL print no
-message, keep no order here, and name the item, the machine and the reason; the run SHALL go on.
+message, leave this clone's record of the item's order as it was before, and name the item, the machine
+and the reason; the run SHALL go on.
 
 #### Scenario: The order written first
 - **WHEN** `e`, started on `far`, is ready and `far` answers
 - **THEN** `far`'s run file records `e` with its marker, its session and an order not yet taken up, and only then does the run's session print one order for `e`
 
 #### Scenario: A write that fails
-- **WHEN** `e` is ready and the probe's write on `far` fails
+- **WHEN** `e` is ready, was never ordered, and the probe's write on `far` fails
 - **THEN** no order message is printed for `e`, this clone's run file records no order for `e`, the reply names `e`, `far` and the reason, and the other items are ordered as before
+
+#### Scenario: A redo that fails
+- **WHEN** `e`'s order of 40 minutes ago was not taken up, it is given again, the probe's write on `far` fails, and the owner then types the stop
+- **THEN** no order message is printed for `e`, this clone's run file keeps the earlier order, and the stop is sent to `far`
 
 #### Scenario: A run already typed there
 - **WHEN** `far`'s run file of the same roadmap records a run typed on `far` that has not ended

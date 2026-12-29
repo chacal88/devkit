@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=8 commit=2e8581419c0633451c7f736aaf328463dd786807 -->
+<!-- devkit-stage tasks result=passed attempt=9 commit=d56dcbbe052f49a617241e4b1645441f45a73ca6 -->
 # Tasks
 
 <!-- A real-run task that forces a stage agent to fail appends a second top-level `context:` key to the scratch project's openspec/config.yaml, armed only on an agent stage, with the original saved outside the repository and restored after the case; a chmod or chflags block does not work, because the agent undoes it (recipe: devkit's CONTRIBUTING.md). -->
@@ -130,7 +130,7 @@ again.
 - [x] 7.10 Give `roadmap-loop.mjs#boardPlaces` and `#stateRow` the one helper of the remote words (D-18); check: T-35, T-46 and T-52 pass at task 7.11, and the `lost-names AC-3`, `AC-4` and `AC-5` board tests unchanged (AC-1, AC-6, AC-9).
 - [x] 7.11 Conductor: run `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs`; check: both pass, extracted lines in `proof/green-5.txt` (AC-1 to AC-9, AC-11, AC-12).
 - [x] 7.12 Edit `plugins/openspec/skills/devkit/SKILL.md`, "## Roadmap": step 8 passes `--roadmap <name, or default>` after `--start-anyway`, says the plain lines `next` prints, and says that start anyway and the stop reach the listed machines and what an unreached one does (design.md D-19); check: `grep -c -- "--start-anyway --roadmap <name, or default>" plugins/openspec/skills/devkit/SKILL.md` prints 1 (AC-10, AC-11, AC-12).
-- [x] 7.13 Edit `docs/openspec-flow.md`, the six paragraphs design.md D-19 names, citing ADR [item-sessions-other-machines-remote-controls] with its link; check: `grep -c "one machine at a time" docs/openspec-flow.md` prints at least 1 and `grep -c "item-sessions-other-machines-remote-controls.md" docs/openspec-flow.md` prints at least 1 (AC-10).
+- [x] 7.13 Edit `docs/openspec-flow.md`, the five paragraphs design.md D-19 names, citing ADR [item-sessions-other-machines-remote-controls] with its link; check: `grep -c "one machine at a time" docs/openspec-flow.md` prints at least 1 and `grep -c "item-sessions-other-machines-remote-controls.md" docs/openspec-flow.md` prints at least 1 (AC-10).
 - [x] 7.14 Edit the `hooks/machine-probe.mjs` row of `plugins/openspec/README.md` to name the three writes; check: `grep -c "but for the one order it writes" plugins/openspec/README.md` prints 0 (AC-10).
 - [x] 7.15 Conductor: in `openspec/roadmaps/coordinator.md`, extend the line `item-sessions-other-machines-live-proof` with the cases R-L to R-N (a stop and a start anyway that reach a drive on a listed machine, and a stop with that machine silent), citing ADR [item-sessions-other-machines-remote-controls]; leave `remote-item-gates-relay` as it is, since it holds only the question 3 limit; check: `grep -c "^- \[ \] item-sessions-other-machines-live-proof .*remote-controls.*with that machine silent" openspec/roadmaps/coordinator.md` prints 1, and `grep "^- \[ \] remote-item-gates-relay" openspec/roadmaps/coordinator.md | grep -c "stop flag\|start anyway"` prints 0.
 - [ ] 7.16 Conductor: phase 5 gate, `node scripts/test-suite.mjs --own-files --direct`; check: exit 0, lines in `proof/gate-5.txt` (52 files by the map).
@@ -161,4 +161,4 @@ again.
   stop and the start anyway written on a listed machine had no real run (R-L to R-N).
 - E-1 and E-2 of design.md are the roadmap lines `remote-item-gates-relay` and
   `remote-item-placement-at-run`, already in `openspec/roadmaps/coordinator.md`.
-- The third record is `proposed`: the owner's plan approval decides its decisions 1 to 4 and 6.
+- The owner accepted the third record on 2026-12-29.
