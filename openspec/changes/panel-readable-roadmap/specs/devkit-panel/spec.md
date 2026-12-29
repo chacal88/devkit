@@ -494,20 +494,15 @@ pane when it is closed and close it when it is open.
 - **THEN** it prints the banner, one line with every roadmap's name and count of open lines, then the sections of the roadmap the pane has selected, each press with its mark, and no other roadmap's sections
 
 ### Requirement: The roadmap panel draws the changes outside the roadmaps
-After the selected roadmap's sections, the roadmap panel SHALL draw once a block headed
-`Fora dos roadmaps` (`Outside the roadmaps`) with its count, one line saying that no roadmap lists these
-changes and that their branch is not merged, and one row per row of the board's `outside`. A row of a
-change with no checkout in this clone SHALL carry no press. A row with no machine and no day SHALL unfold at
-a press only when the board's row or the pane's own read gives its state, since the board gives a far row
-with neither no state; with none it SHALL read in progress, with no machine and no press. A row of this clone
-that unfolds SHALL read by the state the pane holds: `espera você` (`waits for you`), tinted, when the state
-waits for the owner; `arquivada` (`archived`) when it is archived; else in progress on this machine. When the
-board's row has a state but the pane's own read of that change failed with no earlier answer, it SHALL read in
-progress with no machine. With no such row the block SHALL not be drawn.
+After the selected roadmap's sections, the roadmap panel SHALL draw once, only when the board's `outside` has
+a row, a block headed `Fora dos roadmaps` (`Outside the roadmaps`) with its count, one explaining line and one
+row per row of `outside`, with no press on the row of a change with no checkout in this clone, and, on a row
+with no machine and no day, a press that unfolds it only when the board's row or the pane's own read gives its
+state.
 
 #### Scenario: One change outside
 - **WHEN** the board's `outside` holds `loose`, running at its implementation stage, on this clone
-- **THEN** after the selected roadmap's last row the panel reads the heading `Fora dos roadmaps` with `1`, the explaining line, and `loose` with `em andamento · esta máquina` (`in progress · this machine`) under it, whichever roadmap is selected
+- **THEN** after the selected roadmap's last row the panel reads the heading `Fora dos roadmaps` with `1`, one line saying that no roadmap lists these changes and that their branch is not merged, and `loose` with `em andamento · esta máquina` (`in progress · this machine`) under it, whichever roadmap is selected
 
 #### Scenario: The press
 - **WHEN** the person presses the row of `loose` in the block, then its `› Abrir a change`
@@ -529,12 +524,16 @@ progress with no machine. With no such row the block SHALL not be drawn.
 - **WHEN** the state of `loose`, on this clone, is `archived`
 - **THEN** its row reads `arquivada` (`archived`), and still unfolds at a press
 
+#### Scenario: A row of this clone in any other state
+- **WHEN** a row of this clone unfolds at a press, and the state the pane holds for its change neither waits for the owner nor is `archived`
+- **THEN** its row reads `em andamento · esta máquina` (`in progress · this machine`)
+
 #### Scenario: A row of this clone whose own read failed
-- **WHEN** the board's row of `loose`, on this clone, carries its state entry, `loose` is the session's change, and its `state --change` failed with no earlier answer
+- **WHEN** the board's row of `loose`, on this clone, carries its state entry, and the pane's own `state --change` of `loose`, as when it is the session's change, failed with no earlier answer
 - **THEN** its row reads `em andamento` (`in progress`), with no machine, under the line of that read's error, and unfolds at a press to its id, with no stage and no Open press
 
 #### Scenario: A change outside never read
-- **WHEN** a row of `outside` carries `machine`, `lastCommit` and `state` null and the pane read no state of that change, be it a change of this clone whose next step could not be read, one of this clone begun under the previous script, or a far one whose claim names no machine and whose branch's day cannot be read
+- **WHEN** a row of `outside` carries `machine`, `lastCommit` and `state` null and the pane read no state of that change, be it a change of this clone whose next step could not be read, one of this clone begun under the previous script, or a far one whose claim names no machine and whose branch's day cannot be read, to which the board gives no state
 - **THEN** its row reads its id and `em andamento` (`in progress`), with no machine and no press
 
 #### Scenario: The session's change outside, its row with no state
