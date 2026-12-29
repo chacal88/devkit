@@ -1,9 +1,9 @@
-<!-- devkit-stage approval result=passed attempt=1 commit=9e83114eef40ee754282b8e985dfe999642f27d8 -->
+<!-- devkit-stage approval result=passed attempt=2 commit=97361ed058ee679ed4c5b40e12229b29b7f20ef1 -->
 # Plan approval: panel-readable-roadmap
 
 - Status: APPROVED
-- Readiness: sha256:057490c18e4b
-- Plan: sha256:c7b64821b98c
+- Readiness: sha256:5c6c32fe02ac
+- Plan: sha256:a509e9020dba
 - Release note: sha256:9ea29b1dec85
-- Date: 2026-12-28
+- Date: 2026-12-29
 - Owner's words: "`Aprovo plano e ADR`"
