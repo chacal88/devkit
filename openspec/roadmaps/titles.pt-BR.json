@@ -73,7 +73,13 @@
     },
     "suite": {
       "name": "Testes",
-      "about": "Os testes do próprio devkit: velocidade e escolha do que rodar."
+      "about": "Os testes do próprio devkit: velocidade e escolha do que rodar.",
+      "lines": {
+        "readiness-checks-applied-spec-length": {
+          "title": "Requisito longo demais é pego antes da aprovação",
+          "description": "Rodar a checagem de 500 caracteres do requisito antes de pedir sua aprovação do plano, para não falhar depois nos testes."
+        }
+      }
     },
     "train": {
       "name": "Entregas",
