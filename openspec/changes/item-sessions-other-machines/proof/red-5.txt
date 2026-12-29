@@ -1,0 +1,91 @@
+command: node scripts/test-suite.mjs --concurrency=2 plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs --test-name-pattern="^remote-items|^roadmap-loop-sessions-nits T[12] "
+b6034f4e76a001b90957079354b0cb1fa340d99b
+(with task 7.1's tests uncommitted)
+✖ roadmap-loop-sessions-nits T1 conduct reads --machines: an unset value runs as with none and a malformed one writes nothing
+  AssertionError [ERR_ASSERTION]: code:  {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-conc
+✖ roadmap-loop-sessions-nits T2 skill: the conduct command carries the session, the language, the load limit and the machines
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ remote-items AC-3 item-order: a run typed there and not ended refuses the write and leaves the file as it was
+  AssertionError [ERR_ASSERTION]: the ended file is a run under way with the order's places
+✖ remote-items AC-7 item-facts: load, taken and the wake key read that clone's own file and facts
+  AssertionError [ERR_ASSERTION]: an order not taken up is its own turn's message: no wake
+✖ remote-items AC-1 board: a remote item reads has a session on its host, or none with the command; a local item's rows are as before
+  AssertionError [ERR_ASSERTION]: en: a session on the host
+✖ remote-items AC-2 messages: the new keys in en as D-5 states, pt-BR present and different, and roadmap-no-session-elsewhere gone from both
+  AssertionError [ERR_ASSERTION]: roadmap-stop-unsent
+✖ remote-items AC-3 conduct: a ready remote item's order is in that clone's run file when its order is printed, and this clone records it first
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency
+✖ remote-items AC-3 conduct: a write that fails prints no order, keeps no order here and says why, and a local item is still ordered
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency
+✖ remote-items AC-7 conduct: loaded here and free there orders the remote item; loaded there, or no place there, does not; start anyway does
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency
+✖ remote-items AC-7 conduct: a remote order takes no place of this machine
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency
+✖ remote-items AC-4 conduct: a silent machine gives one line, and its items no order and no wake on that turn
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency
+✖ remote-items AC-4 conduct: an answer with a non-numeric load or places is a silent machine
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency
+✖ remote-items AC-3 conduct: a wake key there gives one wake with the remote hooks, none again for the same key before 30 minutes, one after
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency
+✖ remote-items AC-7 conduct: an order taken up there is not given again after 30 minutes
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency
+✖ remote-items AC-6 conduct: the waiting and the done renames of a remote item name its host
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency
+✖ remote-items AC-9 conduct: with no remote item, or no machines setting, no machine is asked
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency
+✖ remote-items AC-3 conduct and item-turn: the restarted remote item is ordered again, the new marker and order are written there, the new session claims and the old one waits
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency
+✖ remote-items AC-6 board: a remote item whose session is lost reads has no session on its host with the command
+  
+✖ remote-items AC-3 conduct: an order write refused because a run is typed there prints no order, keeps none here, and the unwritten line names that run file and the stop command
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency
+✖ remote-items AC-3 item-order: an ended run's file becomes a run under way with the order's places and nothing of the old run
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+✖ remote-items AC-7 item-facts: an ended file reads as fresh, and live and counted say what the id holds
+  AssertionError [ERR_ASSERTION]: a leftover pending order of the ended run is not counted
+✖ remote-items AC-3 item-order: a repeat leaves one queue entry and a live claim, and clears stopping
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+✖ remote-items AC-1 board: a remote item with no folder here, claimed or only placed, names its machine while the run stops, keeps queue.after while it waits, and keeps its block and group
+  AssertionError [ERR_ASSERTION]: en: only placed, stopping false
+✖ remote-items AC-8 conduct: with one place there, a restarted item is ordered over its old live claim, and not when another item holds the place
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency
+✖ remote-items AC-3 conduct: a restarted item gets its order and no wake, its old claim stale or released
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency
+✖ remote-items AC-3 run and conduct: a named roadmap and a load limit of 70 reach the machine
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency
+✖ remote-items AC-11 stop: a live claim there keeps the run stopping, and the first conduct after its release ends it
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ remote-items AC-11 stop: with nothing live there the end is recorded at once, and an order not taken up there is not claimed
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ remote-items AC-11 stop: a silent machine, a run typed there, another pack and a machine off the setting are each named, and conduct sends the flag again
+  Error [LoopUsageError]: unknown reply key roadmap-stop-unsent
+✖ remote-items AC-11 item-stop: each row of D-15's table, and an invalid id or roadmap refused
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+✖ remote-items AC-11 conduct: typed again after a stop, a kept item's order is written again, the flag goes and its session gets one message
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ remote-items AC-12 start anyway: an ordered item its machine's load holds goes on, one held for a place does not
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+✖ remote-items AC-12 start anyway: a ready item not yet ordered is ordered over the load once, and one that waits for its after is not named
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency
+✖ remote-items AC-12 start anyway: a silent machine, a run typed there and a machine off the setting are named, and nothing is kept
+  Error [LoopUsageError]: unknown reply key roadmap-anyway-unsent
+✖ remote-items AC-12 item-anyway: only the ids that load holds, replacing the list, over an ended file too
+  AssertionError [ERR_ASSERTION]: {"ok":false,"error":"unknown verb or arguments: item-anyway <path> 0.75.3 default 80 2 a,b,c -"}
+✖ remote-items AC-2 conduct: a machine off the setting is not asked and is named once, and a changed entry is used
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency
+✖ remote-items AC-8 run: a closed session whose machine cannot take a new one is marked lost, and conduct sends it nothing
+  AssertionError [ERR_ASSERTION]: silent
+✖ remote-items AC-1 run and conduct: two listed machines are each asked once, each order is in its own file, and a silent one holds only its items
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency
+✖ remote-items AC-4 conduct: an order answer that does not confirm the item is an unwritten order
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency
+✖ remote-items AC-4 probe: an installed loop that crashes is a failure of that verb, read as a silent machine
+  AssertionError [ERR_ASSERTION]: item-stop
+note: earlier remote-items conduct tests fail on the --machines flag their shared helper now passes
+may-pass tests (design.md), whether each failed is read from the names above:
+  T-55: `AC-3 run and conduct: a named roadmap and a load limit of 70 reach the machine`  |  the argv of `item-facts` 
+  T-59: `AC-11 stop: a machine with only archived or unordered items is not asked, and a run with no remote item stops
+  T-68: `AC-1 run and conduct: two listed machines are each asked once, each order is in its own file, and a silent on
+  T-69: `AC-4 conduct: an order answer that does not confirm the item is an unwritten order`  |  exit 0 with no `order
+suite: 2 files, 75 tests, 35 pass, 40 fail, 65.0s, concurrency 2
+exit=1

@@ -1304,19 +1304,22 @@ test('sessions T-25 conduct --roadmap alpha: orders only alpha\'s items and leav
   assert.equal(rawOf(root), before);
 });
 
-// roadmap-loop-sessions-nits T1. Invariant: `conduct` takes no `--machines`: a call that passes it, whatever its value, ends in the usage error and writes nothing, and the same call without the flag still runs. Layer: `roadmap-loop.mjs#main`, `conductCmd`, `parseOpts`, `failure`. Suite: this file.
-test('roadmap-loop-sessions-nits T1 conduct with --machines ends in the usage error and writes nothing', () => {
+// roadmap-loop-sessions-nits T1. Invariant (item-sessions-other-machines D-17): `conduct` reads `--machines` on every call: an empty, `[]` or unfilled setting runs as with none, and a malformed one gives the setting's reply, the one every other command gives, and writes nothing. Layer: `roadmap-loop.mjs#conductCmd`, `machinesOf`. Suite: this file.
+test('roadmap-loop-sessions-nits T1 conduct reads --machines: an unset value runs as with none and a malformed one writes nothing', () => {
+  const none = conducted(conduct(itemsRoot(['a'])));
+  for (const value of ['', '[]', '${user_config.machines}']) {
+    const r = cmd(itemsRoot(['a']), ['conduct', '--roadmap', 'default', '--session', 'S1', ...FLAGS, '--machines', value]);
+    assert.equal(r.code, 0, `code: ${value} ${r.stdout}`);
+    assert.deepEqual(conducted(r), none, `as with none: ${value}`);
+  }
   const root = itemsRoot(['a']);
   const before = rawOf(root);
-  for (const value of ['', '[]', '${user_config.machines}', '[{"host":"other","folder":"/r","places":2}]']) {
+  for (const value of ['nope', '[{"host":"bad host","folder":"/r","places":2}]']) {
+    const reply = cmd(root, ['status', ...FLAGS, '--machines', value]);
     const r = cmd(root, ['conduct', '--roadmap', 'default', '--session', 'S1', ...FLAGS, '--machines', value]);
-    assert.equal(r.code, 3, `code: ${value}`);
-    const out = JSON.parse(r.stdout);
-    assert.match(out.error, /^unknown option --machines; usage: roadmap-loop\.mjs /, `error: ${value}`);
-    assert.equal(out.reply, render('en', 'request-unreadable'), `reply: ${value}`);
+    assert.deepEqual([r.code, r.stdout], [reply.code, reply.stdout], `the setting's reply: ${value}`);
     assert.equal(rawOf(root), before, `run file: ${value}`);
   }
-  assert.equal(conduct(root).code, 0);
 });
 
 test('sessions T-28 conduct: no output names install-task, a scheduled task or a cron', () => {
@@ -1620,13 +1623,12 @@ test('sessions T-27 skill: the frontmatter stays typed-only', () => {
   assert.equal((md.match(/disable-model-invocation: true/g) ?? []).length, 1);
 });
 
-// roadmap-loop-sessions-nits T2. Invariant: the skill holds exactly one `conduct` call, which carries the session, the language and the load limit and no `--machines`. Layer: skill text, `plugins/openspec/skills/devkit/SKILL.md`. Suite: this file.
-test('roadmap-loop-sessions-nits T2 skill: the conduct command carries the session, the language and the load limit and no --machines', () => {
+// roadmap-loop-sessions-nits T2. Invariant: the skill holds exactly one `conduct` call, which carries the session, the language, the load limit and the machines setting. Layer: skill text, `plugins/openspec/skills/devkit/SKILL.md`. Suite: this file.
+test('roadmap-loop-sessions-nits T2 skill: the conduct command carries the session, the language, the load limit and the machines', () => {
   const lines = skillMd().split('\n').filter((l) => l.includes('roadmap-loop.mjs conduct'));
   assert.equal(lines.length, 1);
   const call = lines[0].match(/`(node [^`]*roadmap-loop\.mjs conduct[^`]*)`/)?.[1];
-  assert.equal(call, 'node <skill-dir>/../../hooks/roadmap-loop.mjs conduct --roadmap <name, or default> --session ${CLAUDE_SESSION_ID} --lang ${user_config.language} --load-limit ${user_config.load_limit}');
-  assert.doesNotMatch(lines[0], /--machines/);
+  assert.equal(call, 'node <skill-dir>/../../hooks/roadmap-loop.mjs conduct --roadmap <name, or default> --session ${CLAUDE_SESSION_ID} --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines \'${user_config.machines}\'');
 });
 
 // ---------------------------------------------------------------- the message keys (D-13)
