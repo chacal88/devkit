@@ -1,27 +1,28 @@
 Verdict: approved
-Commit: d9019d3212f6147ca0426fcb190c0899a3b7b3cd
+Commit: fa41bd966c6cd47059bfd0630ca71a75df82c588
 
-## Security audit — item-sessions-other-machines (round 2)
+## Security audit — item-sessions-other-machines (round 3)
 
 ### Findings
-- [nit] plugins/openspec/hooks/roadmap-loop.mjs:1997 — conduct reaches the host kept in items.<id>.remote without re-checking the machines setting, so a machine the owner removes (or an unset setting) is still asked over SSH and sent item-order until the run is typed again, against ADR [item-sessions-other-machines] decision 1 'The run never reaches a machine that is not in the setting'; only a machine the owner had listed can be reached, and design D-4 chose no --machines on conduct, so no attacker path (T-31 covers only items with no remote record). · fixed in 1e79d227cc1cceac10359b817133281d6b57bbb4
+- [nit] plugins/openspec/hooks/roadmap-loop.mjs:1997 — conduct reached the host kept in items.<id>.remote without re-checking the machines setting, so a machine the owner removed was still asked over SSH and sent item-order until the run was typed again. · fixed in 1e79d227cc1cceac10359b817133281d6b57bbb4
 
-Triaged scope: high - machine-probe.mjs (two new write verbs, item-stop and item-anyway), roadmap-loop.mjs (the new verbs, stopRemote, the remote half of start anyway, conduct --machines, resend), run-file.mjs (afterEnd, resend, wake rule); medium - change-loop.mjs (message keys), devkit SKILL.md; low - tests, fixtures, docs, ADR, change folder and proof files. The merge 523137cc was checked only for its conflict resolution (docs/openspec-flow.md and openspec/roadmaps/coordinator.md); main's own changes were not reviewed.
+Triaged scope: high - machine-probe.mjs (error codes of the item verbs, the folder check), roadmap-loop.mjs (orderRemote, the unconfirmed order, the confirmation, stopRemote and the stopping turn, item-anyway and the two lists of start anyway), run-file.mjs (the unconfirmed key, orderInFlight, orderReady); medium - change-loop.mjs (message keys), the devkit SKILL.md; low - the test file, docs, the lost-reply ADR, the roadmap line, the change folder and proof files.
 
 Categories walked: injection, authn/authz/IDOR, exposure, crypto, secret, config.
 
-- Injection: the two new SSH calls go through askMachine and shellWord like the others; the host and folder now come from the machines setting entry (host shape MACHINE_NAME, first character alphanumeric); the probe passes argv as an array to the installed pack; item-stop and item-anyway validate the roadmap name, every id and the places on the receiving side.
-- Authz: every write on a listed machine (item-order, item-stop, item-anyway) goes only to a machine of the setting, and each refuses a run typed there and not ended; item-stop and item-anyway are sent only on the owner's typed stop or start anyway, or again from a stopping run; neither writes an answer or a gate decision; start anyway lifts the load hold only, and a stop wins over it.
-- Exposure and secrets: a pattern search of the files changed by the round for home paths, tokens, keys, e-mail and private addresses found only placeholder home paths in docs, messages and fixtures.
-- Crypto: no change to the marker and no new secret comparison.
-- Config: an unset machines setting on conduct asks no machine (the items read as left and get no order and no wake-up), and a malformed one writes nothing: fail closed.
+- Injection: the round adds no SSH verb and no new argument; the calls still go through askMachine with the host and folder of the machines setting. The folder check runs statSync and accessSync on the folder the owner set, with no shell.
+- Authz: conduct writes an order only for an item whose listed machine answered item-facts, records the mark first and writes nothing once the run is stopping or ended; an unconfirmed order stays among the ids a stop is sent for, and the end is not recorded while one may still be on its way. Start anyway still runs only on the owner's request and lifts the load hold only; the lost-reply ADR states what a lost answer leaves.
+- Exposure: an error of the other machine's loop is now printed with its own words (paths and run file messages) in the owner's own session, cut before the usage text; the words come from a machine the owner listed, and no credential is read on these paths.
+- Crypto: no change.
+- Secret: a pattern search of the lines added by the branch's own commits in the range for private keys, tokens, password assignments, e-mail and private addresses found none; the one home path is a placeholder.
+- Config: the machines setting still bounds every machine reached; an unlisted or silent machine gets no write.
 
 Discarded false positives:
-- injection - ssh command or option injection through the ids, lists or places of item-stop and item-anyway: every word quoted, ids validated by itemIdOf on the receiving side, host shape checked.
-- injection - the single-quoted machines setting on the new conduct --machines flag: the value is the person's own plugin setting, and the run, next and status calls already pass it the same way.
-- injection - a listed machine's answer (live, anyway, error text) steering this machine: the lists only filter the ids this run already sent and the error is printed text; it needs a compromised machine the owner listed.
-- authz - item-stop or item-anyway run by hand in a clone: it needs the same local write access that already reaches the run file.
-- authz - item-order over an ended file dropping the ordered id's claim: it needs the SSH access that already writes that clone, and the ended run's records say nothing about who holds the claim (design D-13).
+- exposure - the other machine's error words reaching the session's lines: needs a listed machine the owner controls, and a refusal's words already passed through before this round.
+- authz - an answer with a code read as nothing written could drop an order that was written: the loop's item verbs replace the run file by a rename as their last step, so no coded error follows a write.
+- authz - an order landing after the 60 s window of a stop: a race with no demonstrable trigger, the loop there being cut at 15 s and the call at 20 s.
+
+How the files were read: the code diffs, machine-probe.mjs, docs/openspec-flow.md, the lost-reply ADR, the roadmap line, approval, decisions, declared, merge-check, proposal, release, review.md and the design diff were read; the test diff only in part; tasks.md, the spec delta, readiness.md, evidence.md, the other review files and the proof logs were covered by the pattern search of their added lines only.
 
 No test suite was run.
 

@@ -1,4 +1,4 @@
-<!-- devkit-stage review result=failed attempt=2 commit=d9019d3212f6147ca0426fcb190c0899a3b7b3cd -->
+<!-- devkit-stage review result=failed attempt=3 commit=fa41bd966c6cd47059bfd0630ca71a75df82c588 -->
 
 # Review: item-sessions-other-machines, round 1
 
@@ -67,3 +67,33 @@ None.
 
 ## Next
 Consensus deadlock after round 2: the owner decides.
+
+# Review: item-sessions-other-machines, round 3
+
+Path: agents · range `origin/main...HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | fa41bd9 |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | fa41bd9 |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | fa41bd9 |
+| test-coverage-reviewer | rejected | 0 | 2 | 2 | 0 | fa41bd9 |
+| security-reviewer | approved | 0 | 0 | 0 | 0 | fa41bd9 |
+| architecture-reviewer | approved | 0 | 0 | 0 | 0 | fa41bd9 |
+
+Consensus: FAIL (round 3/3)
+
+Owner's words for round 3: "`1 a`"
+
+## Open findings
+- test-coverage-reviewer — [important] plugins/openspec/hooks/roadmap-loop.mjs:2265 — [6] The guard that keeps a refused write from undoing another call's order (`unconfirmed === stamp`) lost its test: the case "an order another call wrote is not taken back" now fails by a lost reply (`orderFails`), which never reaches the guard; without it, a refusal (for example "locked by another call") after a concurrent `conduct` confirmed the order deletes that order here, so a later stop does not reach its machine; write in: T-23 or T-47, a real refusal with `onOrder` replacing `orders.ee` in this clone's file, asserting the other call's order stays.
+- test-coverage-reviewer — [important] plugins/openspec/hooks/roadmap-loop.mjs:2277 — [5] U7 is untested for a stop typed during a `resend` rewrite: dropping `resending.size + found.length > 0 ||` from `wroteFar` turns no test red (every stop-during-write case uses a first order), and that `conduct` would then send the "may go on" message into a stopping run and not send the flag after the write, which cleared it there; write in: T-61, `marked()` with `onOrder: () => stopOn(t)`, asserting no order action and `item-stop` after `item-order`.
+
+## Refuted by verification
+None.
+
+## Notes
+None.
+
+## Next
+Consensus deadlock after round 3: the owner decides.
