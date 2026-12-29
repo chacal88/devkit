@@ -51,6 +51,13 @@
           "description": "Read a real Jira task and write once on a test task you name."
         }
       }
+    },
+    "suite": {
+      "lines": {
+        "readiness-checks-applied-spec-length": {
+          "description": "Run the 500-character requirement check before you are asked to approve a plan, so it does not fail later at the gate."
+        }
+      }
     }
   }
 }
