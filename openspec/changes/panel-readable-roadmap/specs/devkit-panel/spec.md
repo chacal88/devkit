@@ -517,11 +517,11 @@ state.
 - **THEN** the row reads the same, with no press, it does not count as waiting for the owner, and no `state --change` runs for `s`
 
 #### Scenario: A row of this clone waiting for the owner
-- **WHEN** the state of `loose`, on this clone, is `waiting-for-owner` or `blocked`
+- **WHEN** the state the pane holds for `loose`, on this clone, is `waiting-for-owner` or `blocked`
 - **THEN** its row reads `espera você` (`waits for you`), tinted, and still unfolds at a press
 
 #### Scenario: A row of this clone already archived
-- **WHEN** the state of `loose`, on this clone, is `archived`
+- **WHEN** the state the pane holds for `loose`, on this clone, is `archived`
 - **THEN** its row reads `arquivada` (`archived`), and still unfolds at a press
 
 #### Scenario: A row of this clone in any other state
